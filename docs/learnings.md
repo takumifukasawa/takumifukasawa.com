@@ -390,3 +390,37 @@
 - 原因: 未確定。`git checkout main` → `merge --ff-only develop` → `git checkout develop` で公開した後に気付いた。どちらのブランチもこれらを追跡していない（2026-10-16 の `3ebf4a6` で追跡を外した）。
 - 対処 / 再発したら: `bash <agent-harness の場所>/bin/harness install`（場所は `.harness/source.local`）。版は manifest のまま戻る。
   コミットの出力に `harness check:` の行が無ければ、まず `ls .harness/bin .githooks` を見る。
+
+## 2026-11-28 Astro は元の画像を `dist/_astro/` にそのまま出す（写真の位置情報が公開されうる）
+
+- 症状: 変換した webp とは別に、`src/assets/` の元画像とバイト単位で同じファイルが `dist/_astro/` に出ていた（`import.meta.glob` で画像を読んでいるページがあると出る）。
+  元画像に EXIF の GPS が入っていれば、そのまま公開される。はてなから移した画像 5 枚には Photoshop などの XMP が残っていた。
+- 対処 / 再発したら: 画像は取り込むときに自分でメタデータを消す（`scripts/lib/diary.ts` の `stripMetadata`）。`pnpm build` の最後に
+  `scripts/check-dist-images.ts` が `dist/` の画像の EXIF / XMP / IPTC を見て、残っていれば失敗する。失敗したら元画像から消す（`exiftool -all= <file>`）。
+
+## 2026-11-28 Cloudflare のビルド変数に秘密鍵を貼ると改行が消える
+
+- 症状: Workers Builds で `Load key "...": error in libcrypto` → `Permission denied (publickey)`。手元では同じ鍵で clone できる。
+- 原因: ダッシュボードの入力欄が改行を空白に置き換えていた（PEM として読めない）。
+- 対処 / 再発したら: `scripts/diary/fetch.ts` の `normalizeKey` が、空白や `\n` になった改行から PEM を組み直す。それでも同じエラーなら、
+  鍵の前後（`-----BEGIN` / `-----END` の行）が欠けていないかを疑い、鍵を作り直して入れ直す。
+
+## 2026-11-28 vault の同期はこのリポジトリの `main` のスクリプトで動く（出す順番に注意）
+
+- 症状: 同期の出力を変える変更（ブログを足した）を `develop` に置いたまま vault の同期を回すと、古いスクリプトが走り「変更なし」で終わる。
+- 対処 / 再発したら: 先にこのリポジトリを `main` に出す（中継リポジトリに新しい中身が無ければビルドは止まり、本番は前の版のまま）→
+  vault の Actions「publish site contents」を手動で回す → Deploy Hook でビルドが通る。決定 0011。
+
+## 2026-11-28 Obsidian Git は Obsidian から見えないフォルダの変更ではバックアップしない `[harness候補]`
+
+- 症状: vault に `.github/workflows/` を足したのに、自動バックアップでコミットされない。
+- 原因: 「ファイルを変えたらバックアップ」の設定（`autoBackupAfterFileChange`）は Obsidian が見ているファイルの変更でだけ動く。`.` で始まるフォルダは Obsidian から見えない。
+- 対処 / 再発したら: その変更だけは手でコミットして push する（vault へのコミットは人間に確認してから）。
+
+## 2026-11-28 セッションの作業用フォルダ（`/private/tmp/...`）は再起動で消える `[harness候補]`
+
+- 症状: 停電で再起動したら、作業用フォルダに置いた確認ページ一式が消えていた。入力はページを開いていたブラウザ（Orca の内蔵ブラウザ）の
+  localStorage にだけあった。
+- 対処 / 再発したら: 人が何時間も入力するもの（確認・編集用のページ）は、最初から消えない場所に置き、入力のたびにファイルへ書く
+  （手元のサーバーで受けて fsync する）。ブラウザの保存領域は Chrome なら `~/Library/Application Support/Google/Chrome/<Profile>/Local Storage/leveldb`、
+  Orca の内蔵ブラウザは `~/Library/Application Support/orca/Partitions/orca-browser/Local Storage/leveldb`。触る前にフォルダごとコピーしてから読む。

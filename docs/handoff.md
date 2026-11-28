@@ -3,9 +3,13 @@
 <!-- 最終更新は絶対日付で。session-handoff が更新し、session-catchup が最初に読む。
      長期タスクの機械可読な進行状態は .harness/state/ に置き、ここには人間向けの要約だけ書く。 -->
 
-最終更新: 2026-10-20
+最終更新: 2026-11-28
 
 ## いま何をしているか（1〜3 行）
+
+**2026-11-27〜28: ブログと日記を入れた。** はてなブログの 42 本を移して `/blog/` に出し（はてな側は JS のリダイレクト）、
+文章は全部 Obsidian の vault で書く形にした（決定 0011。ブログは vault の `11_blog/`、日記は `01_daily/`。`publish: true` だけが出る）。
+日記は `/diary/`（noindex）。AdSense は審査中。sketch の話は下の段落のまま（本題は sketch を積むこと）。
 
 P0 の配管が**全部つながった**。`takumifukasawa.com` が Cloudflare から応答し（Pages ではなく **Workers Static Assets**）、R2 も配信済み。
 **公開済みの sketch は 3 件**（`greeble-flow` 2026-10-15、`grid-ray-clock` 2026-10-16、**`voxel-rain` 2026-10-17**）。サイトは `/`（作品のグリッド + プロフィールのリンク）と
@@ -38,7 +42,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 | 検査 | **全部 pass。件数は叩いて確かめる**（ここに書くと腐る）。`artifacts run` と `types pass`（`astro check`）は `fast` ではない = **pre-commit では走らない**。**`lab:add` の前に必ず `harness check`（`--fast` なし）を通す**（2026-10-17 に飛ばして、起動時に止まるビルドを本番に出した。`learnings.md` 2026-10-13 の追記） | `bash .harness/bin/harness check`、登録内容は `.harness/checks.sh` |
 | `pnpm new` / `dev:lab` / `lab:build` / `lab:rebuild --all` | 動作確認済み（`dev:lab --https` は未確認。初回は sudo が要る） | 計画 0-4 / 0-4b / 0-5 |
 | `/_shell.js` | 配信・ブラウザでの表示・`?clean` を確認（ローカルの `wrangler dev` + 実ブラウザ）。GA の読み込みもここ経由。**`h` キーのトグルは未確認** | 計画 0-6、決定 0004 |
-| サイト（Astro）| **`/` と `/about/` の 2 ページ**。共通の head・ヘッダー（名前 + About / X / GitHub / Shadertoy / Hatena Blog）は `src/layouts/Base.astro`。フォントは M PLUS 1 Code（Google Fonts）。見た目は暫定（P1 で決める）。`/about/` は事実だけ（名前・所属・職種・技術）。作品のカードは**行き先でタブを決める**（このサイトの作品は同じタブ） | `src/layouts/`、`src/pages/`、`spec/site-v0.md` |
+| サイト（Astro）| `/`・`/about/`・`/privacy/`・`/blog/`（記事 + ページ送り）・`/diary/`（一覧 + 1 日ずつ + ページ送り）・`/sitemap.xml`。共通の head（canonical・OGP・AdSense）・ヘッダー（名前 + Blog / Diary / About / X / GitHub / Shadertoy）は `src/layouts/Base.astro`。フォントは M PLUS 1 Code（Google Fonts）。見た目は暫定（P1 で決める）。`/about/` は事実だけ（名前・所属・職種・技術）。作品のカードは**行き先でタブを決める**（このサイトの作品は同じタブ） | `src/layouts/`、`src/pages/`、`spec/site-v0.md` |
 | `/` の OGP | `og:image` は最新の公開 sketch の `poster`（いまは `greeble-flow`）、無ければ出さない。`/about/` は画像なし（`summary`）。**トップの URL は人に貼ってよい** | `curl -s https://takumifukasawa.com/ \| grep og:image` |
 | `pnpm dev` / `pnpm preview` | 動作確認済み（http）。`--https` は未確認 | 計画 0-9 |
 | `pnpm lab:add` | **本番初回を通した（2026-10-15、`greeble-flow`、`59dbc32`）**。R2 の put と md / manifest は自動で通り、git commit だけ pre-commit のテストが index を汚して落ちた（手でコミットして push）。原因はテストの `GIT_INDEX_FILE` 継承で、修正済み（`learnings.md`） | `git log --oneline main`、計画 0-8 |
@@ -52,8 +56,20 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 | TypeScript | **必須**（2026-10-17、決定 0010）。`typescript` は **6 系に固定**（7 は `astro check` が未対応）。対象は `src/`・`scripts/`・`lab/`（`lab-archives/` と `public/` は除外）。書き方は現代的な ES、プロパティのクォートは `mangleProperties = true` の作品だけ（`coding.md`） | `pnpm typecheck`、`tsconfig.json` |
 | 制作中の `lab:build` | **制作中は回さない**（dev サーバーで確かめる）。ただし `lab build in sync` が pre-commit で走るので、**`lab/wip` をコミットするときだけ** `pnpm lab:build wip` してから。公開時は `lab:add` が自分でビルドする | `.harness/checks.sh` |
 | `src/content.config.ts`（lab の schema） | あり。生成した md が `astro build` を通ることを確認 | `spec/content-model.md` |
+| ブログ / 日記（2026-11-28） | **本文はこのリポジトリに無い**。vault（`obsidian-personal`）の `11_blog/` と `01_daily/` で `publish: true` のものを、vault の Actions「publish site contents」が 1 時間おきに private の `site-contents-internal` へ写し、Deploy Hook でビルド。ビルドは `scripts/diary/fetch.ts` で `.content/` に取り込む（CI で取れなければ止まる）。手元は `.env` の `OBSIDIAN_VAULT` | 決定 0011、`plans/active/diary-pipeline.md`、`gh run list -R takumifukasawa/obsidian-personal` |
+| 日記のクローラー対策 | noindex（全ページ）・`_headers` の X-Robots-Tag・robots.txt で AI クローラーとアーカイブだけ断る・サイトマップに入れない。検査 `diary not indexed` | `curl -sI https://takumifukasawa.com/diary/ \| grep -i x-robots` |
+| はてなブログ | 旧 URL → 新 URL は head の JS（`scripts/hatena/head.html`）。本文は差し替えていない | `node scripts/hatena/check-redirects.ts [--hatena]` |
+| AdSense | 2026-11-27 に審査に出した（サイトのページ + `_shell.js` 経由の作品、`ads.txt`）。結果待ち | `plans/active/blog-migration.md` タスク 7 |
 
 ## NEXT（依存順。順序制約があれば明記）
+
+0. **ブログ・日記まわり（2026-11-28 の続き）**
+   - 確認用の一時フォルダの後片付け: `~/Documents/takumifukasawa/diary-review/`（日記の確認ページ。`serve.py` がポート 4330 で動いていれば止める）と
+     `~/Documents/takumifukasawa/diary-review-rescue/` を、**人間に確認してから**消す（作業が終わったら消すと合意済み。日記は vault に反映済み）。
+   - 見せ方の組み換え（`plans/active/blog-migration.md` タスク 4）: 日記とブログを 1 列に混ぜるか。混ぜるなら一覧も noindex（`nofollow` は付けない）。
+   - AdSense の結果が出たら: 自動広告の除外に `takumifukasawa.com/lab/`、EU・英国向けの同意メッセージ（同タスク 7）。
+   - 任意: Cloudflare の WAF で `/diary/` へのクローラーを拒否する（ダッシュボードの操作。人間が決める）。
+   - 作品の作り方・Claude とのやり取りの文章を vault で書いて slug でつなぐ仕組みは未着手（決定 0011 の範囲。必要になってから）。
 
 1. **撮影モードの共通部分を `lab/core/capture.ts` に出した**（2026-10-17）。`?capture` の判定・`captureView`・`s` で PNG 保存だけ。固定フレームと supersample の配線は作品の `main.ts`（`spec/publish-pipeline.md`）。
    **4 件目の sketch から `../core/capture.ts` を import する**（既存 3 件はコピーのまま）。`quality.ts`・`debug.ts`・`post.ts` のコピーは未判断（作品ごとの差が大きい）。core を変えたときの検査の穴は `tech-debt.md` #4。

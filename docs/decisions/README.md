@@ -14,6 +14,7 @@
 | [0008](0008-artifact-check.md) | ビルド成果物をヘッドレスで開く検査を入れ、property mangling は既定で切る | 採用 | 2026-10-12 |
 | [0009](0009-develop-branch.md) | `develop` で作り、`main` で出す | 採用 | 2026-10-13 |
 | [0010](0010-typecheck.md) | TypeScript の型検査を必須にする（`src/`・`scripts/`・`lab/`） | 採用 | 2026-10-17 |
+| [0011](0011-writing-lives-in-the-vault.md) | 文章は Obsidian の vault で書き、private の中継リポジトリ経由でビルド時に取り込む | 採用 | 2026-11-28 |
 
 ## テンプレート
 

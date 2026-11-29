@@ -20,6 +20,7 @@
 | [coding.md](coding.md) | コードの書き方の規約（lab: class を使わない、文字列で参照するプロパティはクォート、mangle の確かめ方） | 規約を足した・変えた時 |
 | [setup.md](setup.md) | 新しいマシンで要るもの（`.env`・ffmpeg・mkcert の証明書など、clone で揃わないもの） | マシンごとに要るものを足した時 |
 | [glossary.md](glossary.md) | 同じ語が複数のものを指す場所（`lab` の 3 つの意味、sketch 1 件が分かれる 3 か所） | 語の指すものが増えた時 |
+| [writing.md](writing.md) | 日記・ブログ・作品の作り方（making）を vault で書いて公開する手順。公開のタイミング・非公開に戻す・止まるとき | 運用を変えた時 |
 
 <!-- プロジェクト固有の doc はこの下に追加する。例:
 | generated/db-schema.md | スキーマの生成 doc。checks.sh が再生成する | 自動 |

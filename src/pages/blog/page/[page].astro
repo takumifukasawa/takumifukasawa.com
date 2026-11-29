@@ -1,18 +1,19 @@
 ---
-// /blog/page/<n>/ — page 2 onwards of the article list (page 1 is /blog/).
-import { getCollection } from 'astro:content';
+// /blog/page/<n>/ — page 2 onwards of the list (page 1 is /blog/).
 import PostList from '../../../components/PostList.astro';
 import Base from '../../../layouts/Base.astro';
+import { blogEntries, blogSources } from '../../../lib/blog-entries.ts';
 import { BLOG_PAGE_SIZE, laterPages } from '../../../lib/pages.ts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return laterPages(posts.length, BLOG_PAGE_SIZE).map((n) => ({ params: { page: String(n) }, props: { posts, n } }));
+  const { posts, notes } = await blogSources();
+  return laterPages(posts.length + notes.length, BLOG_PAGE_SIZE).map((n) => ({ params: { page: String(n) }, props: { n } }));
 }
 
-const { posts, n } = Astro.props;
+const { n } = Astro.props;
+const entries = await blogEntries();
 ---
 
 <Base title={`Blog (${n})`} description="takumifukasawa の記事" path={`/blog/page/${n}/`}>
-  <PostList posts={posts} page={n} />
+  <PostList entries={entries} page={n} />
 </Base>

@@ -1,12 +1,13 @@
 ---
-// /blog/ — the first page of the article list (src/components/PostList.astro). Later pages: /blog/page/<n>/.
-import { getCollection } from 'astro:content';
+// /blog/ — the first page of the list (src/components/PostList.astro): blog posts and the sketches' build notes.
+// Later pages: /blog/page/<n>/.
 import PostList from '../../components/PostList.astro';
 import Base from '../../layouts/Base.astro';
+import { blogEntries } from '../../lib/blog-entries.ts';
 
-const posts = await getCollection('blog', ({ data }) => !data.draft);
+const entries = await blogEntries();
 ---
 
 <Base title="Blog" description="takumifukasawa の記事" path="/blog/">
-  <PostList posts={posts} page={1} />
+  <PostList entries={entries} page={1} />
 </Base>

@@ -55,7 +55,7 @@ const lab = z.object({
   video: mediaKey.optional(),            // mp4
   externalUrl: z.string().url().optional(), // 独立 repo の作品だけ。通常は使わない（下記）
   repo: z.string().url().optional(),     // 導出しない。`lab/` 配下に無いもの（独立 repo のもの）や repo が無いものがある
-  draft: z.boolean().default(false),     // 何らかの理由で落としたい時のため。notes / works と同じ扱い
+  draft: z.boolean().default(false),     // 何らかの理由で落としたい時のため。works と同じ扱い
 });
 ```
 
@@ -71,7 +71,7 @@ v0 で意図的に落としたもの。判断基準は「**後から足せるか
 | `embedUrl` | **導出する。** 同じ repo なので `public/lab/<slug>/index.html` の有無で判定でき、URL は `/lab/<slug>/` で決まる。さらに `z.string().url()` は相対パスを拒否するので、絶対 URL を書くしかなくなり「ホスト名を frontmatter に書かない」（決定 0001）と矛盾していた。独立 repo の作品（決定 0003）だけ `externalUrl` で上書きする |
 | `videoWebm` | **mp4 だけ。** H.264 は全ブラウザ・全モバイルで再生でき、webm を併せ持つとエンコード時間・アップロード・R2 容量が 2 倍になる。長尺の動画作品は YouTube 等に置く可能性があるので、その時に考える |
 | `x`（投稿 URL） | 持たない。投稿は `lab:add` の**後**なので script が埋められず、md を再編集する摩擦になる |
-| `note`（Notes への参照） | **`notes` 側の `relatedLab` に一本化する。** 両方向にリンクを持つと必ず片方が腐る。「この sketch に記事があるか」はサイト側で notes を走査すれば分かる |
+| `note`（作り方の記事への参照） | **持たない。slug で導出する**（2026-11-29）。作り方の記事（`labNotes`）は sketch と同じ slug なので、「この sketch に記事があるか」は記事の有無で分かる。両方向にリンクを持つと必ず片方が腐る |
 | `featured` | 持たない。10 件の時点では全部見えるので無意味。50 件を超えてから足す |
 | `no`（連番） | **連番そのものを持たない**（決定 0007）。並び順は `date`、一意性は slug 自身 |
 | `core`（自分が書いた部分） | 毎回 1 文書く義務にすると続かない。ルールは `AGENTS.md`（AI との分担）に書く |
@@ -92,8 +92,8 @@ v0 で意図的に落としたもの。判断基準は「**後から足せるか
 ### 「重さ」のカテゴリは持たない
 
 重い技術検証と軽いスケッチを分けるフィールド（`depth` のようなもの）は持たない。
-**解説記事（`notes`）を書いたかどうかが「重め」の実質的な指標**で、自己申告の `depth: heavy` より客観的。
-2 年後に「technical study を何件やったか」を数えるのも、`notes` 側の `relatedLab` を数えれば済む。
+**作り方の記事（`labNotes`）を書いたかどうかが「重め」の実質的な指標**で、自己申告の `depth: heavy` より客観的。
+2 年後に「technical study を何件やったか」を数えるのも、`labNotes` の件数を数えれば済む。
 
 力を入れたものが埋もれる心配は**構造ではなく表示で解く**（50 件を超えたら `featured` を足す、代表作は `works` に出す）。
 箱もカテゴリも増やさない（決定 0003）。
@@ -106,8 +106,8 @@ v0 で意図的に落としたもの。判断基準は「**後から足せるか
 - **連番（`no`）は持たない。frontmatter にも slug にも。** 並び順は `date` desc だけで決まり、一意性は slug 自身（= ディレクトリ名）が持つ。番号はそのどちらも担っていなかった（決定 0007）。
 - **frontmatter に何を持つかは 2 段で判断する。** (1) 導出できるもの → **持たない**（後からいつでも計算できる。`embedUrl` は `public/lab/<slug>/index.html` の有無から、表示は項目の有無から）。(2) 導出できず、後から遡って埋めるのが高いもの → **最初から持つ**（`medium` / `tags` / `description` がこれ。500 件溜まってからでは埋められない）。(3) 導出できず、今も後も要らないもの → 持たない。
   二重に持ったものは必ずいつかズレるので (1) は徹底する。一方 (2) を「先回りしない」と言って省くと、取り返しがつかなくなる。
-- **本文（Markdown 本体）は原則空。** sketch に本文を書き始めると 1 件あたりのコストが上がり、英語対応時の翻訳量も跳ねる。深掘りは Notes に書き、notes 側の `relatedLab` で繋ぐ。
-- **「技術の性格」を軸に混ぜない。** 当初 `kind` に `technical`（実装解説が主役）を入れていたが、これは媒体でも見せ方でもなく中身の性格だった。これは notes の `relatedLab` から参照されているかで判定できる（= technical study）。軸は `medium`（媒体）と `tags`（技術と意図）の 2 つ。
+- **本文（Markdown 本体）は原則空。** sketch に本文を書き始めると 1 件あたりのコストが上がり、英語対応時の翻訳量も跳ねる。作り方は vault の `12_lab-notes/<slug>/` に書き、slug で繋ぐ（`labNotes`）。
+- **「技術の性格」を軸に混ぜない。** 当初 `kind` に `technical`（実装解説が主役）を入れていたが、これは媒体でも見せ方でもなく中身の性格だった。これは作り方の記事（`labNotes`）があるかで判定できる（= technical study）。軸は `medium`（媒体）と `tags`（技術と意図）の 2 つ。
 
 ## works
 
@@ -139,10 +139,10 @@ const works = z.object({
 
 `kind: 'library'` は PaleGL のような技術資産を Works として置く枠（低レイヤーの技術力を示す資産として残す、という方針のため）。
 
-## blog（2026-11-27。notes を置き換え中）
+## blog（2026-11-27）
 
 はてなブログの移行（`../plans/active/blog-migration.md`）で入れた。**仮の schema**: 移した 42 本を並べてから、
-daily の短文や sketch との関係を決めるときに見直す（計画のタスク 4）。それまで下の notes の設計は保留。
+daily の短文や sketch との関係を決めるときに見直す（計画のタスク 4）。日記は混ぜない、作り方の記事は一覧だけで混ぜる、と 2026-11-29 に決めた（`labNotes`）。
 
 ```ts
 const blog = z.object({
@@ -183,32 +183,33 @@ const diary = z.object({
 - **検索とクローラーに載せない**: noindex（`Base.astro` の `noindex`）、`public/_headers` の X-Robots-Tag、robots.txt で AI の
   クローラーとアーカイブだけを断る、サイトマップに入れない。検査 `diary not indexed` が見る。
 
-## notes（保留。blog に置き換わる見込み）
+## labNotes（2026-11-29。作品の作り方の記事）
+
+sketch ごとに 0 本か 1 本。計画は `../plans/active/lab-notes.md`（決定ログ・落選案の正）。**本文はこのリポジトリに無い**: vault の
+`12_lab-notes/<slug>/<slug>.md`（画像は同じフォルダ）で書き、`publish: true` のものだけがビルドの前に `.content/lab-notes/` に入る（ブログと同じ経路）。
 
 ```ts
-const notes = z.object({
-  title: z.string(),
-  date: z.coerce.date(),
-  updated: z.coerce.date().optional(),
-  description: z.string(),
-  tags: z.array(z.string()).default([]),
-  relatedLab: z.array(z.string()).default([]),   // この記事が扱う sketch の slug。lab→notes の逆リンクは持たない（片方が腐るため）
-  relatedWork: z.array(z.string()).default([]),
-  poster: mediaKey.optional(),           // 無ければ既定の OGP 画像
-  draft: z.boolean().default(false),
-});
+const labNotes = z.object({});   // 持つものが無い。vault 側の frontmatter も `publish` だけ
 ```
+
+- id はフォルダ名で、**sketch の slug と同じ**。対応する公開済みの sketch が無い・ブログ記事の id とぶつかる・`page` / `lab` を使う、のどれかでビルドが止まる。
+- **タイトル・日付・タグ・poster は sketch から導出する**（日付は作品の公開日）。記事側には持たない。
+- ページは `/blog/<slug>/`（ブログ記事と同じ階層。ナビは `Blog`）。冒頭に作品の poster（作品へのリンク）、`Open`（作品）、`Source`（`repo`）。og:image は poster。
+- `/blog/` の一覧にブログ記事と日付順で混ざる。サムネイルは poster で、タイトルの下に `lab · <tags>`。サイトマップにも入る。トップの作品のカードに `making` のリンクが付く。
+- 本文は Claude とのやり取りを**チャット**で見せる。vault では callout `> [!me]` / `> [!claude]` で 1 発言ずつ書き、ビルドで吹き出しの HTML になる（`scripts/lib/obsidian.ts` の `chatToHtml`）。それ以外の Markdown も書ける。
+  載せるやり取りの選び方（作品そのものに関わるものだけ、後付けの見出し・ラベルは足さない、Claude は原文の抜粋）は計画の決定ログ。
+- 下書き（`publish: false`）は `LAB_NOTES_DRAFTS=1` のときだけ手元の `pnpm dev` / `pnpm build` に入る。Workers Builds と中継リポジトリには入らない。
 
 ## ファイル形式と執筆環境
 
 | collection | 拡張子 | 理由 |
 |---|---|---|
 | `lab` | `.md` | 本文は原則空（frontmatter 中心）。MDX のビルドコストを 500 件分払う意味がない |
-| `notes` | `.mdx` | 本文中に実行デモ・図・シェーダーのライブ編集を埋める。素の `.md` ではコンポーネントが使えない |
+| `labNotes` | `.md` | vault で書く素の Markdown。デモを埋めたくなったら、そのとき考える（`.mdx` は vault から写す仕組みと合わない） |
 | `blog` | `.md` | はてなから移した記事は HTML から変換した素の Markdown。デモを埋めたい記事が出たら `.mdx` を足す |
 | `works` | `.mdx` | concept / process / technology を作り込む。件数が少ないのでコストは無視できる |
 
-Notes / Works の執筆のために入れるもの（いずれも設定数行）。**P1 では入れない** — 記事を書き始める P1.5 で入れる（`site-v0.md`）。
+記事（blog / labNotes）と Works の執筆のために入れるもの（いずれも設定数行）。**必要になったときに入れる**（`site-v0.md` の P1.5）。
 
 - **Shiki**（Astro 標準）— コードブロックのハイライト。GLSL / WGSL / HLSL も対応言語
 - **remark-math + rehype-katex** — `$$` の数式。レイマーチ・ノイズ・座標変換を書くので必須
@@ -224,7 +225,7 @@ Notes / Works の執筆のために入れるもの（いずれも設定数行）
 - [ ] frontmatter に `embedUrl` を持たない（存在から導出する）
 - [ ] frontmatter の全 mediaKey が `media/manifest.json` に存在することを検査する（`harness check` の `media keys resolve`、ネットワークに触らない）
 - [ ] `tags` に既知語の表記ゆれ（`three.js` / `ThreeJS` など）が無いことを検査する（`harness check` の `tag normalization`）。**未知語は通す**
-- [ ] `draft: true` は本番ビルドに出ない / `pnpm dev` では見える（`lab` / `works` / `notes` すべて）
+- [ ] `draft: true` は本番ビルドに出ない / `pnpm dev` では見える（`lab` / `works`）。`labNotes` は `publish: false` が本番に出ず、`LAB_NOTES_DRAFTS=1` の手元のビルドでだけ見える
 
 ## 範囲外（v0 でやらない）
 

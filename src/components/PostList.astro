@@ -1,14 +1,15 @@
 ---
-// The blog list (/blog/ and /blog/page/<n>/): date and title, one per line, newest first, then the pager.
-// PROVISIONAL: how the list looks is decided in docs/plans/active/blog-migration.md, task 4.
-import type { CollectionEntry } from 'astro:content';
+// The blog list (/blog/ and /blog/page/<n>/): one row per entry, newest first, then the pager. The entries are the
+// blog posts and the sketches' build notes (src/lib/blog-entries.ts). Every row has a 16:9 thumbnail; an entry with
+// no image keeps an empty frame. A build note says so under its title ("lab" and the sketch's tags).
+// docs/plans/active/lab-notes.md and blog-migration.md (task 4).
+import type { BlogEntry } from '../lib/blog-entries.ts';
 import { BLOG_PAGE_SIZE, paginate } from '../lib/pages.ts';
 import Pager from './Pager.astro';
 
-type Props = { posts: CollectionEntry<'blog'>[]; page: number };
-const { posts, page } = Astro.props;
-const sorted = [...posts].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const { items, current, last } = paginate(sorted, page, BLOG_PAGE_SIZE);
+type Props = { entries: BlogEntry[]; page: number };
+const { entries, page } = Astro.props;
+const { items, current, last } = paginate(entries, page, BLOG_PAGE_SIZE);
 
 const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
 ---
@@ -16,10 +17,18 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
 <h1>Blog</h1>
 <ul class="posts">
   {
-    items.map((post) => (
+    items.map((entry) => (
       <li>
-        <time datetime={post.data.date.toISOString()}>{ymd(post.data.date)}</time>
-        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+        <a href={entry.href}>
+          <time datetime={entry.date.toISOString()}>{ymd(entry.date)}</time>
+          <span class="thumb">
+            {entry.thumb && <img src={entry.thumb.src} width={entry.thumb.width} height={entry.thumb.height} alt="" loading="lazy" decoding="async" />}
+          </span>
+          <span class="text">
+            <span class="title">{entry.title}</span>
+            {entry.lab && <span class="sub">lab · {entry.lab.tags.join(' / ')}</span>}
+          </span>
+        </a>
       </li>
     ))
   }
@@ -37,30 +46,70 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
 
   .posts {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .posts li {
+  .posts a {
     display: grid;
-    grid-template-columns: 7em 1fr;
+    grid-template-columns: 7em 96px 1fr;
     gap: 0 1rem;
+    align-items: center;
+    color: var(--fg);
+    text-decoration: none;
   }
 
   time {
     color: var(--dim);
   }
 
-  a {
-    color: var(--fg);
-    text-decoration: none;
+  .thumb {
+    display: block;
+    width: 96px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #16161a;
+    border: 1px solid var(--line);
   }
 
-  a:hover,
-  a:focus-visible {
+  .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .text {
+    display: grid;
+    min-width: 0;
+  }
+
+  .sub {
+    color: var(--dim);
+    font-size: 0.85em;
+  }
+
+  .posts a:hover .title,
+  .posts a:focus-visible .title {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+
+  .posts a:hover .thumb,
+  .posts a:focus-visible .thumb {
+    border-color: var(--dim);
+  }
+
+  @media (max-width: 30rem) {
+    .posts a {
+      grid-template-columns: 5.5em 80px 1fr;
+      gap: 0 0.75rem;
+    }
+
+    .thumb {
+      width: 80px;
+    }
   }
 </style>

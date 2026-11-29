@@ -17,7 +17,7 @@ sketch が無いサイトには載せるものが無い。順序を逆にする�
 |---|---|---|
 | **P0** | `lab/` の雛形 + `pnpm new` / `pnpm lab:add` + R2 + `media.takumifukasawa.com` + Pages | sketch 001 が `takumifukasawa.com/lab/flow-field/` で動き、poster/mp4 が R2 から配信され、X に投稿できる |
 | **P1** | サイト v0（この doc の範囲）。**2 ページだけ** | sketch 1〜10 件程度が載ったサイトが `takumifukasawa.com` で公開されている |
-| **P1.5** | Notes 一式（`/notes/` + 記事ページ + MDX + Shiki + KaTeX + RSS） | **最初の記事を書きたくなった時に作る**。1 セッションで足りる |
+| **P1.5** | 記事まわりの残り（Shiki + KaTeX + RSS）。記事の置き場は `/blog/` に決まった（2026-11-27 ブログ、2026-11-29 作品の作り方の記事 `labNotes`。`content-model.md`） | **数式やコードの多い記事を書きたくなった時に作る** |
 | **P2** | `/lab/` 索引の分離 / 日付密度グリッド / サイト内 embed（iframe のクリックロード）/ Works ページ / tag 一覧 / 動的 OGP | （別 spec） |
 | **P3** | 英語対応 / AI による metadata 生成 / X 連携の自動化 | （別 spec） |
 
@@ -136,7 +136,7 @@ Worker スクリプトも置かない（assets だけの Worker）。全リク�
 | **sketch の詳細ページ**（`/lab/<slug>/`） | 直リンクで足りる。紹介文を書く義務を作らない。失うのは sketch 単位の OGP と検索流入だが、前者は X に動画直上げなので実害なし、後者は**500 件の薄いページ量産は SEO 的にも不利**（thin content）なので妥当 | P2。**`/lab/<slug>/` は作品そのものが使っているので、同じ URL に置くには決定 0004 の (B)（作品を iframe で包む）へ乗り換える**。乗り換えは `git mv` で済み、共有済みの URL は壊れない |
 | `/lab/` の索引ページ | `/` が索引を兼ねれば足りる | P2 |
 | 日付密度グリッド | sketch 10 件で出すと空白だらけで逆効果。50 件くらい溜まってから意味が出る | P2 |
-| Notes 一式（記事ページ / MDX / Shiki / KaTeX / RSS） | 記事が 0 本の段階で記事基盤を作るのは早い。空ページができるだけ。書く対象の sketch が溜まってから作る | P1.5 |
+| Shiki / KaTeX / RSS | 記事ページ自体は `/blog/` で先に入った。ハイライトと数式は、それが要る記事を書くときに足す | P1.5 |
 | Works の一覧・詳細ページ | 代表作が出来てから。今あるのは PaleGL だけで、`/about` からリンクすれば足りる | P2 |
 | サイト内 embed（iframe） | 実物へは原寸を開くリンクにする（決定 0001）。P2 の形は three.js examples / atlab.io と同じ: **直接開けば作品だけ**（+ `_shell.js` のリンク）、**一覧から開けばハブの中に iframe で出す**。作品も URL も変わらないので P1 の成果物は壊れない（`_shell.js` は iframe の中では出ない。決定 0004）。**カメラ・センサー系の作品**は iframe の中で動かない恐れがある（iOS Safari。決定 0004）。P2 では (1) 同一オリジン + `allow` 属性で実機確認し、(2) 動かなければ `lab:build` がソースの `getUserMedia` / `DeviceMotionEvent` / `DeviceOrientationEvent` を検出して build-meta に書き、ハブはその作品だけ iframe ではなくページ遷移で開く（導出できるので frontmatter に持たない）。直接開く URL は常に動く | P2 |
 
@@ -178,7 +178,7 @@ Lighthouse までは測らない — iframe を外し画像を R2 に出した�
 ## 将来の英語対応（P1 では構造だけ）
 
 - URL を `/...`（日本語）で始め、**後から `/en/...` を足せる形**にする（Astro の i18n で `prefixDefaultLocale: false`）。P1 で i18n 設定は入れない。
-- sketch の本文を書かない（`content-model.md`）ので、英語化が必要になるのは `title` / `description` / Notes 本文だけ。この構造を崩さないことが最大の i18n 対策。
+- sketch の本文を書かない（`content-model.md`）ので、英語化が必要になるのは `title` / `description` / 記事の本文だけ。この構造を崩さないことが最大の i18n 対策。
 - ~~`/about` は P1 の時点から英語の段落を 1 つ併記する~~ → 2026-10-15 に `/about/` を**事実だけ**にしたので段落そのものが無い。英語は名前の英語表記と、もともと英語の語（職種・技術名）で足りている。自己紹介文を書くことにしたら、そのとき ja/en を考える
 
 ## 未確定事項

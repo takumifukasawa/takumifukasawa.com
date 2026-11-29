@@ -124,6 +124,24 @@
     `;
     document.body.appendChild(host);
 
+    // The arrow goes back where the visitor came from when that was a page of this site (the top, a blog post,
+    // a lab note), so they land where they left -- with their scroll position -- instead of always on the top.
+    // From anywhere else (a link on X, a bookmark, a new tab) there is nothing of ours to go back to: `href="/"`.
+    // The href stays "/" either way, so middle-click, "open in new tab" and no-JS still work.
+    const back = root.querySelector('a');
+    back?.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      try {
+        const from = document.referrer ? new URL(document.referrer) : undefined;
+        if (from && from.origin === location.origin && from.href !== location.href && history.length > 1) {
+          event.preventDefault();
+          history.back();
+        }
+      } catch {
+        // keep the plain link
+      }
+    });
+
     // `h` toggles visibility. Ignore it while typing (inputs, Tweakpane fields) and when the sketch handled
     // the key itself. defaultPrevented is read after dispatch finishes, so listener order does not matter.
     const isTyping = () => {

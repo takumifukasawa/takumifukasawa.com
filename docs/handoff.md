@@ -90,7 +90,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
    **`harness check`（full）** → `main` に `develop` をマージして `pnpm lab:add <slug> --poster <png>`（まず `--dry-run`）。撮影の約束は `spec/publish-pipeline.md` の「撮影のときだけ高品質にする」。
    **実装の前に、何を作るかを相談する**（2026-10-16、voxel rain で先に作り始めて止められた）。
 3. 動画も出すなら: 録画の仕組みはまだ無い（OBS で画面ごと録るなら `?capture&clean`）。`canvas.captureStream` で撮る仕組みを作るなら、作品 2〜3 件で必要になってから。
-4. `_shell.js` の `←` を「直前がこのサイトのトップなら `history.back()`」にする（**提案だけ、未着手**）。カードが同じタブになったので、作品が増えると `href="/"` ではトップのスクロール位置を失う。作品 1 件のいまは実害なし。
+4. `_shell.js` の `←` は、直前がこのサイトのページなら `history.back()` で戻る（2026-11-29。ブログの記事から作品に飛んで ← でトップに行くのが変、という人間の指摘）。サイトの外から来たときは今までどおり `/`。**本番での確認はまだ**（`develop` のみ）。
 5. 公開後の実測の残り: repo サイズ、R2 の Class B（下の実測表）。
 6. `[harness候補]` を agent-harness に戻す（`harness-maintain` の手順）: **`tests green` の `FORCE_COLOR`**（雛形の検査そのものの不具合。最優先）、テストの `GIT_INDEX_FILE` 継承（`learnings.md` 2026-10-15）、2026-10-17 の 3 件（検査出力の grep、古いブランチへの checkout で配布物が消える、iPhone の低電力モード）。
 8. AI 側で残っているもの: `_shell.js` の `h` キーのトグル確認。

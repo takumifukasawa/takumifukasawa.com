@@ -68,7 +68,8 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 ## NEXT（依存順。順序制約があれば明記）
 
 0. **lab notes（作品の作り方の記事）— いまの本題。正は `plans/active/lab-notes.md`**
-   - 2026-11-29 に人間が「始めて」と言い、タスク 2〜4 の最小版を入れた。**`main` にはまだ出さない**（下書きの冒頭メモ・「外したもの」の節を消し、`publish: true` にしてから）。
+   - 2026-11-29: サイト側（タスク 2〜7）は `develop` に入れた。vault の 3 本は冒頭メモと「外したもの」「出典」を消して `publish: true` にした（人間が localhost で確認済み）。
+     **次は `develop` を `main` に出すこと（人間の合図待ち）**。出した後、vault の同期（1 時間おき）で記事が中継リポジトリに写り、本番に出る。
    - (a) 3 作品の下書き（vault の `12_making/<slug>/<slug>.md`、`publish: false`）は、2026-11-29 に人間が「これでいったんよさそう」と言った。中身はデザインのキャンバスの「記事 3 本（試し）」と同じ。
      dev で見られるようにした（2026-11-29、タスク 2〜4 の最小版）: `LAB_NOTES_DRAFTS=1 pnpm dev` で `/blog/voxel-rain/` などが開く（下書きも出る）。`.env` に `OBSIDIAN_VAULT` と `PUBLIC_MEDIA_BASE_URL` が要る（`.env.example`）。
      タスク 5〜7 も済（トップの `making`、`/blog/` の一覧、サイトマップ、spec）。残りは公開: vault の下書きの冒頭メモ・「外したもの」「出典」の節を消し、`publish: true` にして `main` に出す。全部自分で書いた作品の記事の書き方は未確定（計画）。

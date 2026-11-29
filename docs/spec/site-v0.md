@@ -82,7 +82,9 @@ P0 は**サイトのページを `/` の 1 枚だけに留める**（残りは `
 Exclude に足してよいのは、`pnpm build`（`scripts/diary/fetch.ts`・`astro build`・`scripts/check-dist-images.ts`）が読まないパスだけ。
 **ビルドが読むパスを Exclude のディレクトリに置いたら、ここと Cloudflare の設定を直す。**
 Cloudflare の資料（https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/ 、2026-11-29 に読んだ）では、変更ファイル 0 件・3000 件以上・20 コミット以上の push は絞らずにビルドする。
-PR / プレビューのビルドと Deploy Hook に効くかは資料に書かれていない（確かめた結果は下に追記する）。
+PR / プレビューのビルドと Deploy Hook に効くかは資料に書かれていない。
+**確かめた結果（2026-11-29）**: `docs/spec/site-v0.md` だけを変えたコミットを `develop` と `main` に push すると、`main` はビルドされず、`develop` はビルドされた。
+`docs/*` は下の階層まで効く。`develop` のプレビュービルドには効かない（毎回走る。本番には出ないので放っておく）。Deploy Hook は未確認。
 
 カスタムドメインを `wrangler.jsonc` の `routes` に書かないのは、CI の Workers Builds トークンに zone の
 編集権が無く、deploy が落ちるため（理由は `wrangler.jsonc` のコメントにも書いてある）。

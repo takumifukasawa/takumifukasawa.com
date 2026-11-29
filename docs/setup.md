@@ -12,6 +12,7 @@ clone しただけでは揃わないもの（git に入れない・マシンご�
 | 5 | ffmpeg を入れる（下の OS 別） | `pnpm lab:add` が mp4 の再エンコードと poster の切り出しに使う | `pnpm lab:add` が止まる |
 | 6 | 一度だけ `pnpm dev:lab <slug> --https`（昇格を求められる） | mkcert のルート証明書をこのマシンに入れる。`dev` / `preview` の `--https` も同じ証明書を使う | `--https` で起動できない（http なら動く） |
 | 7 | 実機で見るなら: `~/.vite-plugin-mkcert/rootCA.pem` を iPhone に送ってインストールし、「設定 → 一般 → 情報 → 証明書信頼設定」で信頼する | LAN 内の iPhone から HTTPS で開く（カメラ・センサーは HTTPS 必須） | iPhone で証明書エラーになる |
+| 8 | Claude Code の個人の設定（`settings.json`）に `"cleanupPeriodDays": 3650` | セッションのログを残す。作品の作り方の記事の素材になる（`plans/active/lab-notes.md`） | 30 日で消える（`learnings.md` 2026-11-29） |
 
 **2026-10-11 より前に作った `.env` には `PUBLIC_MEDIA_BASE_URL` の行が無い**（後から `.env.example` に足したもの）。sketch を 1 件公開すると `pnpm dev` / `pnpm build` が「media keys cannot become URLs」で落ちるので、
 `.env.example` の最後の 1 行を写して足す（秘密ではない。値は `https://media.takumifukasawa.com`）。

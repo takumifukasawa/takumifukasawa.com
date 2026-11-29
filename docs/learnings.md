@@ -5,6 +5,18 @@
      プロジェクト非依存のものには [harness候補] を付ける。harness-maintain が昇格を検討する。
      昇格先の優先順位: 検査スクリプト（check.sh）> スキル > AGENTS.core.md の文章 -->
 
+## 2026-11-29 [harness候補] 作品を作ったときのセッションのログは、1 か月で読めなくなる
+
+- 症状: 作品の作り方の記事（`plans/active/lab-notes.md`）の素材を、10 月の制作セッションから拾おうとしたら、ほとんど残っていなかった。
+- 原因: 2 つ。Claude Code は手元のログ（`~/.claude-personal/projects/<project>/*.jsonl`）を既定で 30 日で消す（`cleanupPeriodDays`）。
+  また `voxel-rain` は claude.ai の cloud セッションで作っていて（コミットの `Claude-Session:` がそれ）、そのログは手元に無い。
+  圧縮（compact）の要約は残るが、要約にはユーザーの発言がほぼ残らない。
+  cloud 側も、6 週間後（2026-11-29）に claude.ai で開いたときには会話がほとんど残っていなかった。
+  `claude --teleport <session id>` で手元に持ってこようとしても、新しいセッションが始まるだけで過去の会話は付いてこなかった（使い捨ての worktree で試した）。
+  同じ日に、人間が 3 作品のセッションの書き出し（Markdown）を別に用意できたので、素材はそこから取った。
+- 対処 / 再発したら: 2026-11-29 に個人の設定で `cleanupPeriodDays` を 3650 にした（新しいマシンでも同じにする）。
+  それでも、記事にしたいやり取りは**作品を公開するときに**計画の決定ログへ書き出しておく。ログが無くても、決定ログと作品のコミットの本文が素材になる。
+
 ## 2026-10-17 [harness候補] 配布物を gitignore にした後、それより古いブランチへ checkout すると配布物が消える
 
 - 症状: `develop` → `main` → `develop` と切り替えたら、`.harness/bin/harness` や `.harness/scripts/*.sh` が消えて `harness check` が動かなくなった。

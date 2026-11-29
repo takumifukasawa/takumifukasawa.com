@@ -5,7 +5,7 @@
 // Output (each section is mirrored: what is not written this time is deleted, so unpublishing a note removes it):
 //   <out>/daily/<YYYYMMDD>.md          from 01_daily/**/<YYYYMMDD>.md: frontmatter { date } + the converted body
 //   <out>/blog/<id>.md                 from 11_blog/<id>/<last segment of id>.md: title, date, tags, description + body
-//   <out>/lab-notes/<slug>.md          from 12_lab-notes/<slug>/<slug>.md: the body only, its chat turned into HTML
+//   <out>/making/<slug>.md          from 12_making/<slug>/<slug>.md: the body only, its chat turned into HTML
 //                                      (the title, tags, date and poster come from the sketch: docs/plans/active/lab-notes.md)
 //   <out>/<section>/<id>/<image>       each referenced image, re-encoded with all metadata removed
 // A note is published only with `publish: true` (scripts/lib/obsidian.ts). Only a local dev build may ask for the lab
@@ -18,7 +18,7 @@ import { chatToHtml, demoteHeadings, imageRefs, isPublished, parseNote, safeFile
 
 export const DAILY_DIR = '01_daily';
 export const BLOG_DIR = '11_blog';
-export const LAB_NOTES_DIR = '12_lab-notes';
+export const LAB_NOTES_DIR = '12_making';
 const SKIP_DIRS = new Set(['.git', '.obsidian', '.trash', 'node_modules']);
 
 const walk = (dir: string, out: string[] = []): string[] => {
@@ -126,7 +126,7 @@ export const buildPost = (vault: string, notePath: string, resolveImage: Resolve
   return { id, markdown: `---\n${front}---\n${body.replace(/^\n+/, '').replace(/\s*$/, '\n')}`, images };
 };
 
-// Builds one lab note (the build notes of a sketch). The slug is the note's folder under 12_lab-notes/ and must be the
+// Builds one lab note (the build notes of a sketch). The slug is the note's folder under 12_making/ and must be the
 // sketch's slug; the site checks that it names a published sketch. Its only property is `publish`.
 export const buildLabNote = (vault: string, notePath: string, resolveImage: Resolver, drafts = false): EntryOut | undefined => {
   const id = relative(join(vault, LAB_NOTES_DIR), dirname(notePath)).split(sep).join('/');
@@ -169,7 +169,7 @@ const noDuplicates = (entries: EntryOut[], dir: string) => {
   if (dup) throw new Error(`${dup.id} exists twice under ${dir}/`);
 };
 
-// Writes every published note of the vault into <out>/daily, <out>/blog and <out>/lab-notes, replacing what was there.
+// Writes every published note of the vault into <out>/daily, <out>/blog and <out>/making, replacing what was there.
 // Returns the ids written. An error in any note stops the whole run before <out> is touched.
 // `drafts` adds the lab notes that are not published yet: for `pnpm dev` only (scripts/diary/fetch.ts).
 export const syncSite = async (
@@ -195,6 +195,6 @@ export const syncSite = async (
   const [daily, blog, labNotes] = [await encode(days), await encode(posts), await encode(notes)];
   writeSection(join(out, 'daily'), daily);
   writeSection(join(out, 'blog'), blog);
-  writeSection(join(out, 'lab-notes'), labNotes);
+  writeSection(join(out, 'making'), labNotes);
   return { daily: days.map((d) => d.id), blog: posts.map((p) => p.id), labNotes: notes.map((n) => n.id) };
 };

@@ -106,7 +106,7 @@ v0 で意図的に落としたもの。判断基準は「**後から足せるか
 - **連番（`no`）は持たない。frontmatter にも slug にも。** 並び順は `date` desc だけで決まり、一意性は slug 自身（= ディレクトリ名）が持つ。番号はそのどちらも担っていなかった（決定 0007）。
 - **frontmatter に何を持つかは 2 段で判断する。** (1) 導出できるもの → **持たない**（後からいつでも計算できる。`embedUrl` は `public/lab/<slug>/index.html` の有無から、表示は項目の有無から）。(2) 導出できず、後から遡って埋めるのが高いもの → **最初から持つ**（`medium` / `tags` / `description` がこれ。500 件溜まってからでは埋められない）。(3) 導出できず、今も後も要らないもの → 持たない。
   二重に持ったものは必ずいつかズレるので (1) は徹底する。一方 (2) を「先回りしない」と言って省くと、取り返しがつかなくなる。
-- **本文（Markdown 本体）は原則空。** sketch に本文を書き始めると 1 件あたりのコストが上がり、英語対応時の翻訳量も跳ねる。作り方は vault の `12_lab-notes/<slug>/` に書き、slug で繋ぐ（`labNotes`）。
+- **本文（Markdown 本体）は原則空。** sketch に本文を書き始めると 1 件あたりのコストが上がり、英語対応時の翻訳量も跳ねる。作り方は vault の `12_making/<slug>/` に書き、slug で繋ぐ（`labNotes`）。
 - **「技術の性格」を軸に混ぜない。** 当初 `kind` に `technical`（実装解説が主役）を入れていたが、これは媒体でも見せ方でもなく中身の性格だった。これは作り方の記事（`labNotes`）があるかで判定できる（= technical study）。軸は `medium`（媒体）と `tags`（技術と意図）の 2 つ。
 
 ## works
@@ -186,7 +186,7 @@ const diary = z.object({
 ## labNotes（2026-11-29。作品の作り方の記事）
 
 sketch ごとに 0 本か 1 本。計画は `../plans/active/lab-notes.md`（決定ログ・落選案の正）。**本文はこのリポジトリに無い**: vault の
-`12_lab-notes/<slug>/<slug>.md`（画像は同じフォルダ）で書き、`publish: true` のものだけがビルドの前に `.content/lab-notes/` に入る（ブログと同じ経路）。
+`12_making/<slug>/<slug>.md`（画像は同じフォルダ）で書き、`publish: true` のものだけがビルドの前に `.content/making/` に入る（ブログと同じ経路）。
 
 ```ts
 const labNotes = z.object({});   // 持つものが無い。vault 側の frontmatter も `publish` だけ

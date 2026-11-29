@@ -48,11 +48,11 @@ const diary = defineCollection({
   }),
 });
 
-// The build notes of a sketch (docs/plans/active/lab-notes.md). Written in the vault's 12_lab-notes/ and brought into
-// .content/lab-notes/ like the blog. The id is the sketch's slug: the title, tags, date and poster are the sketch's
+// The build notes of a sketch (docs/plans/active/lab-notes.md). Written in the vault's 12_making/ and brought into
+// .content/making/ like the blog. The id is the sketch's slug: the title, tags, date and poster are the sketch's
 // (src/content/lab/<slug>.md), so the note has no fields. Its page is /blog/<slug>/, beside the blog posts.
 const labNotes = defineCollection({
-  loader: glob({ pattern: '*.md', base: './.content/lab-notes' }),
+  loader: glob({ pattern: '*.md', base: './.content/making' }),
   schema: z.object({}),
 });
 

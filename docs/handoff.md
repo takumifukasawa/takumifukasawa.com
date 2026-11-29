@@ -8,7 +8,7 @@
 ## いま何をしているか（1〜3 行）
 
 **2026-11-28〜29: 作品の作り方の記事（lab notes）の形を決め、voxel rain で 1 本試している。** 正は `plans/active/lab-notes.md`。
-記事は vault の `12_lab-notes/<slug>/<slug>.md` で書き、サイトでは `/blog/<slug>/`（slug は作品と同じ）。Claude とのやり取りを**チャットの形**で見せる。
+記事は vault の `12_making/<slug>/<slug>.md` で書き、サイトでは `/blog/<slug>/`（slug は作品と同じ）。Claude とのやり取りを**チャットの形**で見せる。
 いまはデザインと「セッションからやり取りを抜き出す方法」を詰めている段階で、**サイト側の実装（計画のタスク 2〜7）はまだ始めない**（人間の判断、2026-11-29）。
 
 **2026-11-27〜28: ブログと日記を入れた。** はてなブログの 42 本を移して `/blog/` に出し（はてな側は JS のリダイレクト）、
@@ -69,7 +69,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 
 0. **lab notes（作品の作り方の記事）— いまの本題。正は `plans/active/lab-notes.md`**
    - 2026-11-29 に人間が「始めて」と言い、タスク 2〜4 の最小版を入れた。**`main` にはまだ出さない**（下書きの冒頭メモ・「外したもの」の節を消し、`publish: true` にしてから）。
-   - (a) 3 作品の下書き（vault の `12_lab-notes/<slug>/<slug>.md`、`publish: false`）は、2026-11-29 に人間が「これでいったんよさそう」と言った。中身はデザインのキャンバスの「記事 3 本（試し）」と同じ。
+   - (a) 3 作品の下書き（vault の `12_making/<slug>/<slug>.md`、`publish: false`）は、2026-11-29 に人間が「これでいったんよさそう」と言った。中身はデザインのキャンバスの「記事 3 本（試し）」と同じ。
      dev で見られるようにした（2026-11-29、タスク 2〜4 の最小版）: `LAB_NOTES_DRAFTS=1 pnpm dev` で `/blog/voxel-rain/` などが開く（下書きも出る）。`.env` に `OBSIDIAN_VAULT` と `PUBLIC_MEDIA_BASE_URL` が要る（`.env.example`）。
      タスク 5〜7 も済（トップの `making`、`/blog/` の一覧、サイトマップ、spec）。残りは公開: vault の下書きの冒頭メモ・「外したもの」「出典」の節を消し、`publish: true` にして `main` に出す。全部自分で書いた作品の記事の書き方は未確定（計画）。
    - (b) 抜き出し方を直すなら、手順は下の「lab notes の現在地」の「抜き出し方」。素材は人間が用意したセッションの書き出し（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`。**リポジトリに入れない**）。
@@ -110,7 +110,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
   3. 自分の発言ごとに、それに答えた Claude の返答の要点を続ける（進め方だけの返答は置かない。書き出しの順は時刻で確かめる）。時系列に 1 列で callout に並べる。**見出し・ラベルなど後付けのものは足さない**（発言の日時も出さない。吹き出しは「自分」「Claude」と発言だけ）。外した発言は「外したもの」に 1 行ずつ残す（人間が戻せるように）。
   4. 漏洩の検査: 絶対パス・メール・URL・claude.ai のセッション ID・他プロジェクトの名前を grep して 0 件にする。作品のコミットの本文の `Claude-Session:` の URL は写さない。
 - セッションの書き出しの出どころ: 人間が 2026-11-29 に用意した（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`）。手元の Claude Code のログ・cloud のセッションには残っていなかった。
-- vault はこのリポジトリの外。このマシンの `.env` に `OBSIDIAN_VAULT` は無い（vault は `~/Documents/takumifukasawa/obsidian-personal`）。vault の `README.md` のフォルダ表に `11_blog/` と `12_lab-notes/` を足した（vault 側は未コミット）。
+- vault はこのリポジトリの外。このマシンの `.env` に `OBSIDIAN_VAULT` は無い（vault は `~/Documents/takumifukasawa/obsidian-personal`）。vault の `README.md` のフォルダ表に `11_blog/` と `12_making/` を足した（vault 側は未コミット）。
 
 ## `wip` の現在地（2026-10-17 着手。叩くと波が伝わる 3D ボクセル）
 

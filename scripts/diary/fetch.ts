@@ -59,9 +59,8 @@ const fromRepo = (repo: string, key: string) => {
       if (!existsSync(join(tmp, 'repo', section)))
         throw new Error(`the relay repo has no ${section}/. Run the vault's "publish site contents" workflow, then build again.`);
     cpSync(join(tmp, 'repo', 'blog'), join(CONTENT_OUT, 'blog'), { recursive: true });
-    // lab-notes/ is newer than the relay's first runs: absent means no lab note is published yet.
-    if (existsSync(join(tmp, 'repo', 'lab-notes')))
-      cpSync(join(tmp, 'repo', 'lab-notes'), join(CONTENT_OUT, 'lab-notes'), { recursive: true });
+    // making/ is newer than the relay's first runs: absent means no lab note is published yet.
+    if (existsSync(join(tmp, 'repo', 'making'))) cpSync(join(tmp, 'repo', 'making'), join(CONTENT_OUT, 'making'), { recursive: true });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

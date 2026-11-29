@@ -76,8 +76,8 @@ describe('syncSite', () => {
     post('2021/06/19/133849', '---\ntitle: dated\ndate: 2021-06-19T13:38:49+09:00\ndescription:\npublish: true\n---\ntext\n');
     post('draft-post', '---\ntitle: d\ndate: 2021-01-01\npublish: false\n---\nnot yet\n');
     const labNote = (slug: string, text: string) => {
-      mkdirSync(join(vault, '12_lab-notes', slug), { recursive: true });
-      writeFileSync(join(vault, '12_lab-notes', slug, `${slug}.md`), text);
+      mkdirSync(join(vault, '12_making', slug), { recursive: true });
+      writeFileSync(join(vault, '12_making', slug, `${slug}.md`), text);
     };
     labNote('rain', '---\npublish: true\n---\n> [!me]\n> make it rain\n\n> [!claude]\n> done\n');
     labNote('clock', '---\npublish: false\n---\n> [!me]\n> not yet\n');
@@ -129,11 +129,11 @@ describe('syncSite', () => {
 
   test('lab notes: only published ones, chat as HTML, no frontmatter', () => {
     assert.equal(
-      readFileSync(join(out, 'lab-notes', 'rain.md'), 'utf8'),
+      readFileSync(join(out, 'making', 'rain.md'), 'utf8'),
       '<div class="chat"><div class="m me"><span class="who">自分</span><p>make it rain</p></div>' +
         '<div class="m claude"><span class="who">Claude</span><p>done</p></div></div>\n',
     );
-    assert.ok(!existsSync(join(out, 'lab-notes', 'clock.md')));
+    assert.ok(!existsSync(join(out, 'making', 'clock.md')));
   });
 
   test('lab note drafts only when asked (pnpm dev), never by default', async () => {
@@ -146,9 +146,9 @@ describe('syncSite', () => {
   });
 
   test('a lab note named differently from its folder stops the run', async () => {
-    writeFileSync(join(vault, '12_lab-notes', 'rain', 'other.md'), '---\npublish: true\n---\nx\n');
-    await assert.rejects(syncSite(vault, out), /12_lab-notes\/<slug>\/<slug>\.md/);
-    rmSync(join(vault, '12_lab-notes', 'rain', 'other.md'));
+    writeFileSync(join(vault, '12_making', 'rain', 'other.md'), '---\npublish: true\n---\nx\n');
+    await assert.rejects(syncSite(vault, out), /12_making\/<slug>\/<slug>\.md/);
+    rmSync(join(vault, '12_making', 'rain', 'other.md'));
   });
 
   test('a missing image stops the run before anything is written', async () => {

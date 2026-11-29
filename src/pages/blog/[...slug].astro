@@ -27,10 +27,10 @@ export async function getStaticPaths() {
   for (const note of notes) {
     if (!sketches.has(note.id))
       throw new Error(
-        `lab note "${note.id}" (vault 12_lab-notes/${note.id}/) names no published sketch. Its folder must be a sketch's slug: ${[...sketches.keys()].join(', ')}`,
+        `lab note "${note.id}" (vault 12_making/${note.id}/) names no published sketch. Its folder must be a sketch's slug: ${[...sketches.keys()].join(', ')}`,
       );
     if (postIds.has(note.id))
-      throw new Error(`"${note.id}" is both a blog post (11_blog/) and a lab note (12_lab-notes/). Rename one of the folders in the vault.`);
+      throw new Error(`"${note.id}" is both a blog post (11_blog/) and a lab note (12_making/). Rename one of the folders in the vault.`);
   }
   return [
     ...posts.map((post) => ({ params: { slug: post.id }, props: { kind: 'post' as const, post } })),

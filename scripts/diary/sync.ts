@@ -1,7 +1,7 @@
 // node scripts/diary/sync.ts <vault> <out>
 //
-// Writes the published notes of the Obsidian vault (01_daily/, 11_blog/, 12_lab-notes/; `publish: true`) into
-// <out>/daily/, <out>/blog/ and <out>/lab-notes/, with their images
+// Writes the published notes of the Obsidian vault (01_daily/, 11_blog/, 12_making/; `publish: true`) into
+// <out>/daily/, <out>/blog/ and <out>/making/, with their images
 // stripped of metadata. Run by the vault's GitHub Action into the private relay repo, and by
 // scripts/diary/fetch.ts for local builds. See scripts/lib/diary.ts and docs/plans/active/diary-pipeline.md.
 import { resolve } from 'node:path';

@@ -16,6 +16,11 @@ const sketches = (await getCollection('lab', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
+// The sketches that have build notes (docs/plans/active/lab-notes.md): their card links to /blog/<slug>/ as "making".
+// Derived from the notes themselves, not a frontmatter field. The label is not "notes": the header may get a link to
+// the note.com service, and the two would read as the same place.
+const withNotes = new Set((await getCollection('labNotes')).map((n) => n.id));
+
 // Where a card goes. The full fallback chain (externalUrl / video / poster) is P1; for now every sketch
 // in lab/ is a built runtime work under /lab/<slug>/.
 const hrefFor = (id: string, externalUrl?: string) => externalUrl ?? `/lab/${id}/`;
@@ -51,6 +56,7 @@ const ogImage = sketches.length > 0 ? resolveMedia(sketches[0]!.data.poster) : u
           return (
             <li>
               <a
+                class="work"
                 href={hrefFor(sketch.id, sketch.data.externalUrl)}
                 target={opensInNewTab(sketch.data.externalUrl) ? '_blank' : undefined}
                 rel={opensInNewTab(sketch.data.externalUrl) ? 'noopener' : undefined}
@@ -63,11 +69,16 @@ const ogImage = sketches.length > 0 ? resolveMedia(sketches[0]!.data.poster) : u
                   loading="lazy"
                 />
                 <span class="title">{sketch.data.title}</span>
-                <span class="meta">
-                  <time datetime={sketch.data.date.toISOString()}>{dateLabel(sketch.data.date)}</time>
-                  <span class="tags">{sketch.data.tags.join(' / ')}</span>
-                </span>
               </a>
+              <span class="meta">
+                <time datetime={sketch.data.date.toISOString()}>{dateLabel(sketch.data.date)}</time>
+                <span class="tags">{sketch.data.tags.join(' / ')}</span>
+                {withNotes.has(sketch.id) && (
+                  <a class="making" href={`/blog/${sketch.id}/`}>
+                    making
+                  </a>
+                )}
+              </span>
             </li>
           );
         })}
@@ -86,7 +97,15 @@ const ogImage = sketches.length > 0 ? resolveMedia(sketches[0]!.data.poster) : u
     list-style: none;
   }
 
-  .grid a {
+  /* A card is the work's link (poster + title) and, under it, the meta line. The build notes' link sits in the meta
+     line and not inside the card's link: a link cannot contain another. */
+  .grid li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .work {
     display: grid;
     gap: 0.5rem;
     color: inherit;
@@ -103,8 +122,8 @@ const ogImage = sketches.length > 0 ? resolveMedia(sketches[0]!.data.poster) : u
     border: 1px solid var(--line);
   }
 
-  .grid a:hover img,
-  .grid a:focus-visible img {
+  .work:hover img,
+  .work:focus-visible img {
     border-color: var(--dim);
   }
 
@@ -115,8 +134,17 @@ const ogImage = sketches.length > 0 ? resolveMedia(sketches[0]!.data.poster) : u
   .meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 0.25rem 0.75rem;
     color: var(--dim);
     font-size: 0.85em;
+  }
+
+  .making {
+    margin-left: auto;
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--dim);
+    text-underline-offset: 0.25em;
   }
 </style>

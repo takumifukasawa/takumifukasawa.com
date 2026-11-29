@@ -69,10 +69,9 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 
 0. **lab notes（作品の作り方の記事）— いまの本題。正は `plans/active/lab-notes.md`**
    - **順序制約: サイト側の実装（タスク 2〜7）は、デザインと抜き出し方が固まって人間が「始めて」と言うまで触らない。**
-   - (a) voxel rain の下書き（vault の `12_lab-notes/voxel-rain/voxel-rain.md`、`publish: false`）を人間が読み、やり取りの量と選び方を直す。
-     いまは自分の発言 37 件（原文）+ Claude の要約 12 件を、見出し 7 つ（最初の解釈 / 広さと重さ / 画面を覆う床 / 3D の配列をやめる / 雨と波紋の見え方 / 構図 / poster）に分けてある。多すぎるかもしれない。
-   - (b) 同じ手順で `grid-ray-clock` と `greeble-flow` の下書きを作る。素材は人間が用意したセッションの書き出し（ダウンロードフォルダの `grid-ray-clock.md` / `greeble-flow.md`。**リポジトリに入れない**）。
-     手順は下の「lab notes の現在地」の「抜き出し方」。
+   - (a) 3 作品の下書きを人間が読み、やり取りの量と選び方を直す。下書きは vault の `12_lab-notes/<slug>/<slug>.md`（`publish: false`）。2026-11-29 に 3 本とも置いた。
+     吹き出しの数は voxel-rain 49 / grid-ray-clock 42 / greeble-flow 30（自分は原文、Claude は要約）。多すぎるかもしれない。デザインのキャンバスの「記事 3 本（試し）」が同じ内容。
+   - (b) 抜き出し方を直すなら、手順は下の「lab notes の現在地」の「抜き出し方」。素材は人間が用意したセッションの書き出し（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`。**リポジトリに入れない**）。
    - (c) vault でのチャットの書き方を決める（下書きで試している形: callout `> [!me] <日時>` / `> [!claude]`、却下は `> [!claude] 却下`）。
    - (d) 公開の手順に「その作品のセッションのログからやり取りを抜き出して下書きを置く」段を足すか決める（ログは 30 日で消えていた。`learnings.md` 2026-11-29）。
    - チャットのデザインのモックは Claude の Design のキャンバスにある（リンクは public の履歴に入れない。Codex からは開けないので、見た目の確認は人間に頼む）。

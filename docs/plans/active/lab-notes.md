@@ -28,7 +28,7 @@
 
 | # | タスク | 状態 | 備考 |
 |---|---|---|---|
-| 1 | vault 側の置き場と frontmatter を決める | 済（2026-11-29） | `12_making/`。vault の `README.md` のフォルダ表に `11_blog/` と `12_making/` の行を足した（vault 側は未コミット）。ブログと同じく 1 記事 1 フォルダ（`<slug>/<slug>.md` と画像）。frontmatter は `publish` だけ。タイトル・タグ・poster・日付は sketch 側から導出する（`content-model.md` の「導出できる情報は持たない」） |
+| 1 | vault 側の置き場と frontmatter を決める | 済（2026-11-29） | `12_making/`。vault の `README.md` のフォルダ表に `11_blog/` と `12_making/` の行を足した（vault は Obsidian の自動バックアップがコミットする）。ブログと同じく 1 記事 1 フォルダ（`<slug>/<slug>.md` と画像）。frontmatter は `publish` だけ。タイトル・タグ・poster・日付は sketch 側から導出する（`content-model.md` の「導出できる情報は持たない」） |
 | 2 | 同期（`scripts/diary/sync.ts`、`scripts/lib/diary.ts`）に作品の記事のフォルダを足す | 済（2026-11-29、`develop`） | 出力先は `<out>/making/`。**先に `main` に出してから vault の同期を回す**（決定 0011 の「影響」） |
 | 3 | collection と slug の照合 | 済（2026-11-29、`develop`）。照合は `src/pages/blog/[...slug].astro` の getStaticPaths | `.content/making/` を読む collection。id はフォルダ名 = slug。対応する sketch が無い・ブログ記事の slug とぶつかる・`making` / `page` なら止める |
 | 4 | 作品の記事のページ `/blog/<slug>/` | 済（2026-11-29、`develop`）。サイトマップにも入れた | `src/pages/blog/[...slug].astro` が 2 つの collection を読む形か、ページを分けるかは実装時に決める。本文の見た目はブログの記事ページと同じ |

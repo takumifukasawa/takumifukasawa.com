@@ -110,7 +110,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
   3. 自分の発言ごとに、それに答えた Claude の返答の要点を続ける（進め方だけの返答は置かない。書き出しの順は時刻で確かめる）。時系列に 1 列で callout に並べる。**見出し・ラベルなど後付けのものは足さない**（発言の日時も出さない。吹き出しは「自分」「Claude」と発言だけ）。外した発言は「外したもの」に 1 行ずつ残す（人間が戻せるように）。
   4. 漏洩の検査: 絶対パス・メール・URL・claude.ai のセッション ID・他プロジェクトの名前を grep して 0 件にする。作品のコミットの本文の `Claude-Session:` の URL は写さない。
 - セッションの書き出しの出どころ: 人間が 2026-11-29 に用意した（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`）。手元の Claude Code のログ・cloud のセッションには残っていなかった。
-- vault はこのリポジトリの外。このマシンの `.env` に `OBSIDIAN_VAULT` は無い（vault は `~/Documents/takumifukasawa/obsidian-personal`）。vault の `README.md` のフォルダ表に `11_blog/` と `12_making/` を足した（vault 側は未コミット）。
+- vault はこのリポジトリの外。このマシンの `.env` には 2026-11-29 に `OBSIDIAN_VAULT` を足した（vault は `~/Documents/takumifukasawa/obsidian-personal`）。vault の `README.md` のフォルダ表に `11_blog/` と `12_making/` を足した（vault は Obsidian の自動バックアップがコミットする）。
 
 ## `wip` の現在地（2026-10-17 着手。叩くと波が伝わる 3D ボクセル）
 

@@ -1,7 +1,8 @@
 ---
 // The blog list (/blog/ and /blog/page/<n>/): one row per entry, newest first, then the pager. The entries are the
-// blog posts and the sketches' build notes (src/lib/blog-entries.ts). Every row has a 16:9 thumbnail; an entry with
-// no image keeps an empty frame. A build note says so under its title ("making" and the sketch's tags), the same word as on its card at the top.
+// blog posts and the sketches' build notes (src/lib/blog-entries.ts). The thumbnail sits between the date and the
+// title; an entry with no image leaves that space empty (no frame), so the titles stay in one column and every row
+// keeps the thumbnail's height. A build note says so under its title ("making" and the sketch's tags), the same word as on its card at the top.
 // docs/plans/active/lab-notes.md and blog-migration.md (task 4).
 import type { BlogEntry } from '../lib/blog-entries.ts';
 import { BLOG_PAGE_SIZE, paginate } from '../lib/pages.ts';
@@ -21,7 +22,7 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
       <li>
         <a href={entry.href}>
           <time datetime={entry.date.toISOString()}>{ymd(entry.date)}</time>
-          <span class="thumb">
+          <span class:list={['thumb', { empty: !entry.thumb }]}>
             {entry.thumb && <img src={entry.thumb.src} width={entry.thumb.width} height={entry.thumb.height} alt="" loading="lazy" decoding="async" />}
           </span>
           <span class="text">
@@ -74,6 +75,11 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
     border: 1px solid var(--line);
   }
 
+  .thumb.empty {
+    background: none;
+    border-color: transparent;
+  }
+
   .thumb img {
     display: block;
     width: 100%;
@@ -97,8 +103,8 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
     text-underline-offset: 0.25em;
   }
 
-  .posts a:hover .thumb,
-  .posts a:focus-visible .thumb {
+  .posts a:hover .thumb:not(.empty),
+  .posts a:focus-visible .thumb:not(.empty) {
     border-color: var(--dim);
   }
 

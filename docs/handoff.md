@@ -7,16 +7,16 @@
 
 ## いま何をしているか（1〜3 行）
 
-**2026-11-28〜29: 作品の作り方の記事（lab notes）の形を決め、voxel rain で 1 本試している。** 正は `plans/active/lab-notes.md`。
+**2026-11-28〜29: 作品の作り方の記事（making）を作り、3 本を本番に出した。** 正は `plans/active/lab-notes.md`、書き方・公開の運用は `writing.md`。
 記事は vault の `12_making/<slug>/<slug>.md` で書き、サイトでは `/blog/<slug>/`（slug は作品と同じ）。Claude とのやり取りを**チャットの形**で見せる。
-いまはデザインと「セッションからやり取りを抜き出す方法」を詰めている段階で、**サイト側の実装（計画のタスク 2〜7）はまだ始めない**（人間の判断、2026-11-29）。
+`develop` = `main` = `ade166c`（2026-11-29）。3 作品のサイト上の日付は 2026-11-27〜29 に変えた（実際の公開は 2026-10-15〜17。履歴は書き換えない、下の NEXT 0）。
 
 **2026-11-27〜28: ブログと日記を入れた。** はてなブログの 42 本を移して `/blog/` に出し（はてな側は JS のリダイレクト）、
 文章は全部 Obsidian の vault で書く形にした（決定 0011。ブログは vault の `11_blog/`、日記は `01_daily/`。`publish: true` だけが出る）。
 日記は `/diary/`（noindex）。AdSense は審査中。sketch の話は下の段落のまま（本題は sketch を積むこと）。
 
 P0 の配管が**全部つながった**。`takumifukasawa.com` が Cloudflare から応答し（Pages ではなく **Workers Static Assets**）、R2 も配信済み。
-**公開済みの sketch は 3 件**（`greeble-flow` 2026-10-15、`grid-ray-clock` 2026-10-16、**`voxel-rain` 2026-10-17**）。サイトは `/`（作品のグリッド + プロフィールのリンク）と
+**公開済みの sketch は 3 件**（`greeble-flow` 2026-10-15、`grid-ray-clock` 2026-10-16、**`voxel-rain` 2026-10-17**。サイト上の日付は 2026-11-27〜29）。サイトは `/`（作品のグリッド + プロフィールのリンク）と
 `/about/`（事実だけ）の 2 ページ。**次の本題は sketch を積むこと**（P1 に入るのは 5〜10 件たまってから）。
 棚上げは 2 件（`lab-archives/mirror-sphere/` と `lab-archives/greeble/`。決定 0006）。
 **日々の作業は `develop`、デプロイされるのは `main` だけ**（決定 0009）。
@@ -67,21 +67,18 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 
 ## NEXT（依存順。順序制約があれば明記）
 
-0. **lab notes（作品の作り方の記事）— いまの本題。正は `plans/active/lab-notes.md`**
-   - 2026-11-29: サイト側（タスク 2〜7）は `develop` に入れた。vault の 3 本は冒頭メモと「外したもの」「出典」を消して `publish: true` にした（人間が localhost で確認済み）。
-     **2026-11-29 に本番に出した**（`main` = `949c69b`、vault の同期を手動で回した）。`/blog/voxel-rain/` ほか 3 本、トップの `making`、`/blog/` の一覧を本番で確認。運用は `writing.md`。
-   - (a) 3 作品の下書き（vault の `12_making/<slug>/<slug>.md`、`publish: false`）は、2026-11-29 に人間が「これでいったんよさそう」と言った。中身はデザインのキャンバスの「記事 3 本（試し）」と同じ。
-     dev で見られるようにした（2026-11-29、タスク 2〜4 の最小版）: `LAB_NOTES_DRAFTS=1 pnpm dev` で `/blog/voxel-rain/` などが開く（下書きも出る）。`.env` に `OBSIDIAN_VAULT` と `PUBLIC_MEDIA_BASE_URL` が要る（`.env.example`）。
-     タスク 5〜7 も済（トップの `making`、`/blog/` の一覧、サイトマップ、spec）。残りは公開: vault の下書きの冒頭メモ・「外したもの」「出典」の節を消し、`publish: true` にして `main` に出す。全部自分で書いた作品の記事の書き方は未確定（計画）。
-   - (b) 抜き出し方を直すなら、手順は下の「lab notes の現在地」の「抜き出し方」。素材は人間が用意したセッションの書き出し（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`。**リポジトリに入れない**）。
-   - (c) vault でのチャットの書き方を決める（下書きで試している形: callout `> [!me]` / `> [!claude]`）。
-   - (d) 公開の手順に「その作品のセッションのログからやり取りを抜き出して下書きを置く」段を足すか決める（ログは 30 日で消えていた。`learnings.md` 2026-11-29）。
+0. **lab notes（作品の作り方の記事、making）— 本番に出した。正は `plans/active/lab-notes.md`**
+   - 2026-11-29: タスク 1〜7 済、3 本（`/blog/voxel-rain/` ほか）・トップの `making`・`/blog/` の一覧（サムネイル付き）・サイトマップを本番で確認。運用は `writing.md`。
+   - 3 作品の `date` を 11-27〜29 に変えたことは、コミット `ade166c` の差分と、作品のコードのコミット（10 月）に残る。**push 済みの履歴は書き換えない**（2026-11-29、人間と確認。消しても作品のコミットで分かる）。今後、見せる日付を変えるときはコミットメッセージに理由を書かなくてよい。
+   - 未確定（人間の判断）: 全部自分で書いた作品の記事をどう書くか / making を noindex にするか（いまは検索に出す。人間「困りはしないか」）/ 画像の無いブログ記事に画像を足すか（任意）。
+   - 次の作品から: 公開するときに、その作品のセッションのログからやり取りを抜き出して `12_making/<slug>/` に置く（手順は下の「lab notes の現在地」の「抜き出し方」と `writing.md`）。ログは `cleanupPeriodDays: 3650` で残る（`setup.md`）。
    - チャットのデザインのモックは Claude の Design のキャンバスにある（リンクは public の履歴に入れない。Codex からは開けないので、見た目の確認は人間に頼む）。
 
 0b. **ブログ・日記まわり（2026-11-28 の続き）**
    - 確認用の一時フォルダは 2026-11-29 に削除した（`serve.py` も停止）。
    - 見せ方の組み換え（`plans/active/blog-migration.md` タスク 4）: 2026-11-29 に決定。日記は混ぜない、`/blog/` の一覧は全行にサムネイルで作品の記事も混ぜる（実装は lab notes のタスク 6）。
-   - AdSense の結果が出たら: 自動広告の除外に `takumifukasawa.com/lab/`、EU・英国向けの同意メッセージ（同タスク 7）。
+   - AdSense の結果が出たら: 自動広告の除外に `takumifukasawa.com/lab/`、EU・英国向けの同意メッセージ（AdSense の「プライバシーとメッセージ」の CMP を使う。自前のダイアログは作らない）と GA4 の Consent Mode（同タスク 7）。
+   - プライバシーポリシーに英語版を足した（2026-11-29、`src/pages/privacy.astro`）。
    - 任意: Cloudflare の WAF で `/diary/` へのクローラーを拒否する（ダッシュボードの操作。人間が決める）。
    - 作品の作り方の記事は下の「lab notes の現在地」へ。
 
@@ -91,7 +88,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
    **`harness check`（full）** → `main` に `develop` をマージして `pnpm lab:add <slug> --poster <png>`（まず `--dry-run`）。撮影の約束は `spec/publish-pipeline.md` の「撮影のときだけ高品質にする」。
    **実装の前に、何を作るかを相談する**（2026-10-16、voxel rain で先に作り始めて止められた）。
 3. 動画も出すなら: 録画の仕組みはまだ無い（OBS で画面ごと録るなら `?capture&clean`）。`canvas.captureStream` で撮る仕組みを作るなら、作品 2〜3 件で必要になってから。
-4. `_shell.js` の `←` は、直前がこのサイトのページなら `history.back()` で戻る（2026-11-29。ブログの記事から作品に飛んで ← でトップに行くのが変、という人間の指摘）。サイトの外から来たときは今までどおり `/`。**本番での確認はまだ**（`develop` のみ）。
+4. `_shell.js` の `←` は、直前がこのサイトのページなら `history.back()` で戻る（2026-11-29。ブログの記事から作品に飛んで ← でトップに行くのが変、という人間の指摘）。サイトの外から来たときは今までどおり `/`。本番に出した（2026-11-29、配信される `_shell.js` で確認）。実ブラウザでの戻り方の確認は人間に頼む。
 5. 公開後の実測の残り: repo サイズ、R2 の Class B（下の実測表）。
 6. `[harness候補]` を agent-harness に戻す（`harness-maintain` の手順）: **`tests green` の `FORCE_COLOR`**（雛形の検査そのものの不具合。最優先）、テストの `GIT_INDEX_FILE` 継承（`learnings.md` 2026-10-15）、2026-10-17 の 3 件（検査出力の grep、古いブランチへの checkout で配布物が消える、iPhone の低電力モード）。
 8. AI 側で残っているもの: `_shell.js` の `h` キーのトグル確認。

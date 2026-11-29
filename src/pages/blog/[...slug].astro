@@ -15,9 +15,9 @@ type Props =
   | { kind: 'note'; note: CollectionEntry<'labNotes'>; sketch: CollectionEntry<'lab'> };
 
 export async function getStaticPaths() {
-  // Path segments the blog's own pages use (/blog/page/<n>/, and /blog/lab/ for the lab notes' list later): no article may take them.
+  // Path segments the blog's own pages use (/blog/page/<n>/, and /blog/making/ for the build notes' list later): no article may take them.
   // getStaticPaths runs on its own, so the set lives inside it.
-  const RESERVED = new Set(['page', 'lab']);
+  const RESERVED = new Set(['page', 'making']);
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   const notes = await getCollection('labNotes');
   const sketches = new Map((await getCollection('lab', ({ data }) => !data.draft)).map((s) => [s.id, s]));

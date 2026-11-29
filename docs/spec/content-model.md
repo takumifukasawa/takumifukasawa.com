@@ -192,10 +192,10 @@ sketch ごとに 0 本か 1 本。計画は `../plans/active/lab-notes.md`（決
 const labNotes = z.object({});   // 持つものが無い。vault 側の frontmatter も `publish` だけ
 ```
 
-- id はフォルダ名で、**sketch の slug と同じ**。対応する公開済みの sketch が無い・ブログ記事の id とぶつかる・`page` / `lab` を使う、のどれかでビルドが止まる。
+- id はフォルダ名で、**sketch の slug と同じ**。対応する公開済みの sketch が無い・ブログ記事の id とぶつかる・`page` / `making` を使う、のどれかでビルドが止まる。
 - **タイトル・日付・タグ・poster は sketch から導出する**（日付は作品の公開日）。記事側には持たない。
 - ページは `/blog/<slug>/`（ブログ記事と同じ階層。ナビは `Blog`）。冒頭に作品の poster（作品へのリンク）、`Open`（作品）、`Source`（`repo`）。og:image は poster。
-- `/blog/` の一覧にブログ記事と日付順で混ざる。サムネイルは poster で、タイトルの下に `lab · <tags>`。サイトマップにも入る。トップの作品のカードに `making` のリンクが付く。
+- `/blog/` の一覧にブログ記事と日付順で混ざる。サムネイルは poster で、タイトルの下に `making · <tags>`。サイトマップにも入る。トップの作品のカードに `making` のリンクが付く。
 - 本文は Claude とのやり取りを**チャット**で見せる。vault では callout `> [!me]` / `> [!claude]` で 1 発言ずつ書き、ビルドで吹き出しの HTML になる（`scripts/lib/obsidian.ts` の `chatToHtml`）。それ以外の Markdown も書ける。
   載せるやり取りの選び方（作品そのものに関わるものだけ、後付けの見出し・ラベルは足さない、Claude は原文の抜粋）は計画の決定ログ。
 - 下書き（`publish: false`）は `LAB_NOTES_DRAFTS=1` のときだけ手元の `pnpm dev` / `pnpm build` に入る。Workers Builds と中継リポジトリには入らない。

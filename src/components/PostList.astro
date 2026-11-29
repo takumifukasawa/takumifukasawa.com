@@ -1,7 +1,7 @@
 ---
 // The blog list (/blog/ and /blog/page/<n>/): one row per entry, newest first, then the pager. The entries are the
 // blog posts and the sketches' build notes (src/lib/blog-entries.ts). Every row has a 16:9 thumbnail; an entry with
-// no image keeps an empty frame. A build note says so under its title ("lab" and the sketch's tags).
+// no image keeps an empty frame. A build note says so under its title ("making" and the sketch's tags), the same word as on its card at the top.
 // docs/plans/active/lab-notes.md and blog-migration.md (task 4).
 import type { BlogEntry } from '../lib/blog-entries.ts';
 import { BLOG_PAGE_SIZE, paginate } from '../lib/pages.ts';
@@ -26,7 +26,7 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
           </span>
           <span class="text">
             <span class="title">{entry.title}</span>
-            {entry.lab && <span class="sub">lab · {entry.lab.tags.join(' / ')}</span>}
+            {entry.lab && <span class="sub">making · {entry.lab.tags.join(' / ')}</span>}
           </span>
         </a>
       </li>

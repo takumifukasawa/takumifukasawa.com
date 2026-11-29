@@ -1,5 +1,5 @@
 ---
-date: 2026-10-15
+date: 2026-11-27
 title: greeble-flow
 medium: runtime
 poster: lab/greeble-flow/poster.webp

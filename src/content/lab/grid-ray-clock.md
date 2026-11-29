@@ -1,5 +1,5 @@
 ---
-date: 2026-10-16
+date: 2026-11-28
 title: grid-ray-clock
 medium: runtime
 poster: lab/grid-ray-clock/poster.webp

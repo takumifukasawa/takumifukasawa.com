@@ -106,8 +106,9 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
 </script>
 
 <style>
+  /* About 40 full-width characters a line, like the diary (src/pages/diary/[id].astro). */
   article {
-    max-width: 48rem;
+    max-width: 40em;
   }
 
   header {

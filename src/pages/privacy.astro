@@ -7,9 +7,10 @@
 // Each <p> is one source line: in Japanese a line break in the source renders as a stray space.
 // Add a section when something new is loaded. Visitors in the EEA / UK get Google's consent message, turned
 // on in AdSense (Privacy & messaging), not built here. Update `updated` whenever the text changes.
+// The English version below says the same things: change both together.
 import Base from '../layouts/Base.astro';
 
-const updated = '2026-11-27';
+const updated = '2026-11-29';
 ---
 
 <Base title="Privacy" description="takumifukasawa.com のプライバシーポリシー" path="/privacy/">
@@ -39,6 +40,34 @@ const updated = '2026-11-27';
     </section>
 
     <p class="updated"><time datetime={updated}>{updated}</time> 改定</p>
+
+    <div class="en" lang="en">
+      <h2>Privacy Policy</h2>
+
+      <section>
+        <h3>Analytics</h3>
+        <p>This site uses Google Analytics (Google LLC) to understand how it is visited. Google Analytics collects data with cookies. The data is anonymous and does not identify you.</p>
+        <p>For how the data is handled, see <a href="https://policies.google.com/technologies/partner-sites?hl=en" target="_blank" rel="noopener">How Google uses information from sites or apps that use our services</a>. To stop the collection, disable cookies in your browser or use the <a href="https://tools.google.com/dlpage/gaoptout?hl=en" target="_blank" rel="noopener">Google Analytics Opt-out Browser Add-on</a>.</p>
+      </section>
+
+      <section>
+        <h3>Advertising</h3>
+        <p>This site shows ads from Google AdSense (Google LLC). Third-party vendors, including Google, use cookies to serve ads based on your past visits to this site and other sites.</p>
+        <p>For how Google uses cookies in advertising, see <a href="https://policies.google.com/technologies/ads?hl=en" target="_blank" rel="noopener">Advertising – Policies &amp; Terms – Google</a>. You can turn off personalized ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Ad Settings</a>.</p>
+      </section>
+
+      <section>
+        <h3>Embedded content</h3>
+        <p>Some blog articles embed CodePen and YouTube. They load only when you press the play button, and once loaded they follow each service's privacy policy. YouTube is embedded in its privacy-enhanced mode (youtube-nocookie.com).</p>
+      </section>
+
+      <section>
+        <h3>Contact</h3>
+        <p>For questions about this policy, contact <a href="https://x.com/takumifukasawa" target="_blank" rel="noopener">@takumifukasawa on X</a>.</p>
+      </section>
+
+      <p class="updated">Updated <time datetime={updated}>{updated}</time></p>
+    </div>
   </article>
 </Base>
 
@@ -59,7 +88,22 @@ const updated = '2026-11-27';
     margin-top: 2rem;
   }
 
-  h2 {
+  .en {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .en > h2 {
+    margin: 0 0 1.5rem;
+    color: var(--dim);
+    font-size: 0.85em;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+
+  h2,
+  h3 {
     margin: 0 0 0.5rem;
     font-size: 1em;
     font-weight: 500;

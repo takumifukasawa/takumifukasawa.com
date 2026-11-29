@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import sharp from 'sharp';
 import { stripMetadata, syncSite } from './diary.ts';
-import { normalizeKey, pickSource } from '../diary/fetch.ts';
+import { labNoteDrafts, normalizeKey, pickSource } from '../diary/fetch.ts';
 import { imagesWithMetadata } from '../check-dist-images.ts';
 
 // A JPEG that carries a camera, a date and a GPS position, rotated by EXIF (orientation 6 = 90° clockwise).
@@ -75,6 +75,12 @@ describe('syncSite', () => {
     writeFileSync(join(vault, '11_blog', 'threejs-x', 'shot.png'), await tiny());
     post('2021/06/19/133849', '---\ntitle: dated\ndate: 2021-06-19T13:38:49+09:00\ndescription:\npublish: true\n---\ntext\n');
     post('draft-post', '---\ntitle: d\ndate: 2021-01-01\npublish: false\n---\nnot yet\n');
+    const labNote = (slug: string, text: string) => {
+      mkdirSync(join(vault, '12_lab-notes', slug), { recursive: true });
+      writeFileSync(join(vault, '12_lab-notes', slug, `${slug}.md`), text);
+    };
+    labNote('rain', '---\npublish: true\n---\n> [!me]\n> make it rain\n\n> [!claude]\n> done\n');
+    labNote('clock', '---\npublish: false\n---\n> [!me]\n> not yet\n');
     // Something left over from a previous run (a day that has since been unpublished).
     mkdirSync(join(out, 'daily', '20261102'), { recursive: true });
     writeFileSync(join(out, 'daily', '20261102.md'), 'stale');
@@ -87,7 +93,11 @@ describe('syncSite', () => {
   });
 
   test('writes only published days, removes unpublished ones, keeps .git', async () => {
-    assert.deepEqual(await syncSite(vault, out), { daily: ['20261101', '20261104'], blog: ['2021/06/19/133849', 'threejs-x'] });
+    assert.deepEqual(await syncSite(vault, out), {
+      daily: ['20261101', '20261104'],
+      blog: ['2021/06/19/133849', 'threejs-x'],
+      labNotes: ['rain'],
+    });
     assert.deepEqual(readdirSync(join(out, 'daily')).sort(), ['20261101', '20261101.md', '20261104', '20261104.md']);
     assert.ok(existsSync(join(out, '.git', 'HEAD')));
   });
@@ -117,6 +127,30 @@ describe('syncSite', () => {
     assert.ok(!existsSync(join(out, 'blog', 'draft-post.md')));
   });
 
+  test('lab notes: only published ones, chat as HTML, no frontmatter', () => {
+    assert.equal(
+      readFileSync(join(out, 'lab-notes', 'rain.md'), 'utf8'),
+      '<div class="chat"><div class="m me"><span class="who">自分</span><p>make it rain</p></div>' +
+        '<div class="m claude"><span class="who">Claude</span><p>done</p></div></div>\n',
+    );
+    assert.ok(!existsSync(join(out, 'lab-notes', 'clock.md')));
+  });
+
+  test('lab note drafts only when asked (pnpm dev), never by default', async () => {
+    const drafts = mkdtempSync(join(tmpdir(), 'drafts-'));
+    try {
+      assert.deepEqual((await syncSite(vault, drafts, { drafts: true })).labNotes, ['clock', 'rain']);
+    } finally {
+      rmSync(drafts, { recursive: true, force: true });
+    }
+  });
+
+  test('a lab note named differently from its folder stops the run', async () => {
+    writeFileSync(join(vault, '12_lab-notes', 'rain', 'other.md'), '---\npublish: true\n---\nx\n');
+    await assert.rejects(syncSite(vault, out), /12_lab-notes\/<slug>\/<slug>\.md/);
+    rmSync(join(vault, '12_lab-notes', 'rain', 'other.md'));
+  });
+
   test('a missing image stops the run before anything is written', async () => {
     writeFileSync(join(vault, '01_daily', '202611', '20261105.md'), '---\npublish: true\n---\n![[nope.png]]\n');
     await assert.rejects(syncSite(vault, out), /nope\.png/);
@@ -136,6 +170,15 @@ describe('pickSource', () => {
     assert.deepEqual(pickSource({ SITE_CONTENTS_REPO: 'git@x:y' }), { kind: 'none', fatal: false });
     assert.deepEqual(pickSource({ WORKERS_CI: '1' }), { kind: 'none', fatal: true });
     assert.deepEqual(pickSource({}), { kind: 'none', fatal: false });
+  });
+});
+
+describe('labNoteDrafts', () => {
+  test('only with LAB_NOTES_DRAFTS=1, and never on Workers Builds', () => {
+    assert.equal(labNoteDrafts({ LAB_NOTES_DRAFTS: '1' }), true);
+    assert.equal(labNoteDrafts({ LAB_NOTES_DRAFTS: '1', WORKERS_CI: '1' }), false);
+    assert.equal(labNoteDrafts({}), false);
+    assert.equal(labNoteDrafts({ LAB_NOTES_DRAFTS: 'true' }), false);
   });
 });
 

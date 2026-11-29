@@ -5,16 +5,20 @@
 // Output (each section is mirrored: what is not written this time is deleted, so unpublishing a note removes it):
 //   <out>/daily/<YYYYMMDD>.md          from 01_daily/**/<YYYYMMDD>.md: frontmatter { date } + the converted body
 //   <out>/blog/<id>.md                 from 11_blog/<id>/<last segment of id>.md: title, date, tags, description + body
+//   <out>/lab-notes/<slug>.md          from 12_lab-notes/<slug>/<slug>.md: the body only, its chat turned into HTML
+//                                      (the title, tags, date and poster come from the sketch: docs/plans/active/lab-notes.md)
 //   <out>/<section>/<id>/<image>       each referenced image, re-encoded with all metadata removed
-// A note is published only with `publish: true` (scripts/lib/obsidian.ts).
+// A note is published only with `publish: true` (scripts/lib/obsidian.ts). Only a local dev build may ask for the lab
+// notes' drafts too (`drafts`); the relay (scripts/diary/sync.ts) never does.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { stringify } from 'yaml';
 import sharp from 'sharp';
-import { demoteHeadings, imageRefs, isPublished, parseNote, safeFileName, toSiteMarkdown } from './obsidian.ts';
+import { chatToHtml, demoteHeadings, imageRefs, isPublished, parseNote, safeFileName, toSiteMarkdown } from './obsidian.ts';
 
 export const DAILY_DIR = '01_daily';
 export const BLOG_DIR = '11_blog';
+export const LAB_NOTES_DIR = '12_lab-notes';
 const SKIP_DIRS = new Set(['.git', '.obsidian', '.trash', 'node_modules']);
 
 const walk = (dir: string, out: string[] = []): string[] => {
@@ -122,6 +126,18 @@ export const buildPost = (vault: string, notePath: string, resolveImage: Resolve
   return { id, markdown: `---\n${front}---\n${body.replace(/^\n+/, '').replace(/\s*$/, '\n')}`, images };
 };
 
+// Builds one lab note (the build notes of a sketch). The slug is the note's folder under 12_lab-notes/ and must be the
+// sketch's slug; the site checks that it names a published sketch. Its only property is `publish`.
+export const buildLabNote = (vault: string, notePath: string, resolveImage: Resolver, drafts = false): EntryOut | undefined => {
+  const id = relative(join(vault, LAB_NOTES_DIR), dirname(notePath)).split(sep).join('/');
+  if (!id || id.includes('/') || id.startsWith('..') || basename(notePath, '.md') !== id)
+    throw new Error(`${relative(vault, notePath)}: a lab note must be ${LAB_NOTES_DIR}/<slug>/<slug>.md, with the sketch's slug`);
+  const note = parseNote(readFileSync(notePath, 'utf8'));
+  if (!drafts && !isPublished(note)) return undefined;
+  const { body, images } = withImages(notePath, id, chatToHtml(note.body), resolveImage);
+  return { id, markdown: `${body.replace(/^\n+/, '').replace(/\s*$/, '\n')}`, images };
+};
+
 const notesIn = (root: string) =>
   existsSync(root)
     ? walk(root)
@@ -153,9 +169,14 @@ const noDuplicates = (entries: EntryOut[], dir: string) => {
   if (dup) throw new Error(`${dup.id} exists twice under ${dir}/`);
 };
 
-// Writes every published note of the vault into <out>/daily and <out>/blog, replacing what was there.
+// Writes every published note of the vault into <out>/daily, <out>/blog and <out>/lab-notes, replacing what was there.
 // Returns the ids written. An error in any note stops the whole run before <out> is touched.
-export const syncSite = async (vault: string, out: string): Promise<{ daily: string[]; blog: string[] }> => {
+// `drafts` adds the lab notes that are not published yet: for `pnpm dev` only (scripts/diary/fetch.ts).
+export const syncSite = async (
+  vault: string,
+  out: string,
+  { drafts = false } = {},
+): Promise<{ daily: string[]; blog: string[]; labNotes: string[] }> => {
   if (!existsSync(join(vault, DAILY_DIR)))
     throw new Error(`${join(vault, DAILY_DIR)} does not exist. Pass the vault root (the folder that has ${DAILY_DIR}/).`);
   const resolveImage = makeResolver(vault);
@@ -167,8 +188,13 @@ export const syncSite = async (vault: string, out: string): Promise<{ daily: str
     .map((p) => buildPost(vault, p, resolveImage))
     .filter((d): d is EntryOut => !!d);
   noDuplicates(posts, BLOG_DIR);
-  const [daily, blog] = [await encode(days), await encode(posts)];
+  const notes = notesIn(join(vault, LAB_NOTES_DIR))
+    .map((p) => buildLabNote(vault, p, resolveImage, drafts))
+    .filter((d): d is EntryOut => !!d);
+  noDuplicates(notes, LAB_NOTES_DIR);
+  const [daily, blog, labNotes] = [await encode(days), await encode(posts), await encode(notes)];
   writeSection(join(out, 'daily'), daily);
   writeSection(join(out, 'blog'), blog);
-  return { daily: days.map((d) => d.id), blog: posts.map((p) => p.id) };
+  writeSection(join(out, 'lab-notes'), labNotes);
+  return { daily: days.map((d) => d.id), blog: posts.map((p) => p.id), labNotes: notes.map((n) => n.id) };
 };

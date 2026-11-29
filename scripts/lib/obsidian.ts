@@ -82,6 +82,47 @@ export const toSiteMarkdown = (body: string, imageUrl: (target: string) => strin
   );
 };
 
+// The exchange with Claude in a lab note (docs/plans/active/lab-notes.md): callouts `> [!me]` / `> [!claude]`, one per
+// message, become chat bubbles. Messages in a row (blank lines between them allowed) become one HTML block, written on
+// a single line so the Markdown processor passes it through as raw HTML. The text is escaped; only inline code and
+// the message's own line breaks survive. Must run before toSiteMarkdown, which turns other callouts into quotes.
+const CHAT_HEAD = /^>[ \t]*\[!(me|claude)\][ \t]*$/;
+const WHO = { me: '自分', claude: 'Claude' } as const;
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const chatLine = (line: string) =>
+  line
+    .split(/(`[^`\n]+`)/)
+    .map((part) => (/^`[^`\n]+`$/.test(part) ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : escapeHtml(part)))
+    .join('');
+export const chatToHtml = (body: string): string => {
+  const lines = body.split('\n');
+  const out: string[] = [];
+  let run: string[] = [];
+  const flush = () => {
+    if (run.length === 0) return;
+    if (out.length > 0 && out.at(-1)!.trim() !== '') out.push('');
+    out.push(`<div class="chat">${run.join('')}</div>`, '');
+    run = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const head = lines[i]!.match(CHAT_HEAD);
+    if (!head) {
+      // A blank line between two messages keeps them in one block; anything else ends the block.
+      if (run.length > 0 && lines[i]!.trim() === '') continue;
+      flush();
+      out.push(lines[i]!);
+      continue;
+    }
+    const text: string[] = [];
+    while (i + 1 < lines.length && /^>/.test(lines[i + 1]!) && !CHAT_HEAD.test(lines[i + 1]!))
+      text.push(lines[++i]!.replace(/^>[ \t]?/, ''));
+    const who = head[1] as keyof typeof WHO;
+    run.push(`<div class="m ${who}"><span class="who">${WHO[who]}</span><p>${text.map(chatLine).join('<br>')}</p></div>`);
+  }
+  flush();
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+};
+
 // Pushes every heading down `by` levels (capped at h6), so a note's headings sit under the page's own h1/h2.
 export const demoteHeadings = (body: string, by: number): string =>
   outsideCode(body, (text) => text.replace(/^(#{1,6})(?=[ \t])/gm, (h) => '#'.repeat(Math.min(6, h.length + by))));

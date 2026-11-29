@@ -4,6 +4,8 @@
 //   OBSIDIAN_VAULT=<path to the Obsidian vault>      local: convert straight from the vault (scripts/lib/diary.ts)
 //   SITE_CONTENTS_REPO=<git@github.com:...> + SITE_CONTENTS_READ_KEY=<private key>
 //                                                 CI: clone the private relay repo with its read-only deploy key
+//   LAB_NOTES_DRAFTS=1 (with OBSIDIAN_VAULT)      local only: also the lab notes not published yet, to read them in
+//                                                 `pnpm dev` (docs/plans/active/lab-notes.md). Ignored on Workers Builds.
 //   neither                                       local: build without the diary, with a warning
 //                                                 CI (WORKERS_CI=1): fail, so the site is never deployed without it
 // docs/plans/active/diary-pipeline.md
@@ -35,6 +37,9 @@ export const pickSource = (env: NodeJS.ProcessEnv): Source => {
   return { kind: 'none', fatal: env.WORKERS_CI === '1' };
 };
 
+// Lab note drafts are for reading locally. A build on Workers Builds never includes them, whatever is set.
+export const labNoteDrafts = (env: NodeJS.ProcessEnv): boolean => env.LAB_NOTES_DRAFTS === '1' && env.WORKERS_CI !== '1';
+
 const fromRepo = (repo: string, key: string) => {
   const tmp = mkdtempSync(join(tmpdir(), 'diary-'));
   try {
@@ -54,6 +59,9 @@ const fromRepo = (repo: string, key: string) => {
       if (!existsSync(join(tmp, 'repo', section)))
         throw new Error(`the relay repo has no ${section}/. Run the vault's "publish site contents" workflow, then build again.`);
     cpSync(join(tmp, 'repo', 'blog'), join(CONTENT_OUT, 'blog'), { recursive: true });
+    // lab-notes/ is newer than the relay's first runs: absent means no lab note is published yet.
+    if (existsSync(join(tmp, 'repo', 'lab-notes')))
+      cpSync(join(tmp, 'repo', 'lab-notes'), join(CONTENT_OUT, 'lab-notes'), { recursive: true });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -64,8 +72,11 @@ const main = async () => {
   if (existsSync(join(repoRoot, '.env'))) process.loadEnvFile(join(repoRoot, '.env'));
   const source = pickSource(process.env);
   if (source.kind === 'vault') {
-    const { daily, blog } = await syncSite(resolve(source.vault), CONTENT_OUT);
-    console.log(`site contents: ${daily.length} days, ${blog.length} blog posts from the vault`);
+    const drafts = labNoteDrafts(process.env);
+    const { daily, blog, labNotes } = await syncSite(resolve(source.vault), CONTENT_OUT, { drafts });
+    console.log(
+      `site contents: ${daily.length} days, ${blog.length} blog posts, ${labNotes.length} lab notes${drafts ? ' (drafts included)' : ''} from the vault`,
+    );
   } else if (source.kind === 'repo') {
     fromRepo(source.repo, source.key);
     console.log('diary: fetched from the relay repo');

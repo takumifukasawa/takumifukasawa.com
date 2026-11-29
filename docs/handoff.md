@@ -70,15 +70,15 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 0. **lab notes（作品の作り方の記事）— いまの本題。正は `plans/active/lab-notes.md`**
    - **順序制約: サイト側の実装（タスク 2〜7）は、デザインと抜き出し方が固まって人間が「始めて」と言うまで触らない。**
    - (a) 3 作品の下書き（vault の `12_lab-notes/<slug>/<slug>.md`、`publish: false`）は、2026-11-29 に人間が「これでいったんよさそう」と言った。中身はデザインのキャンバスの「記事 3 本（試し）」と同じ。
-     次は dev で見られる形の実装（計画のタスク 2〜4 の最小版。下書きは環境変数を付けたときだけ dev に出す案で合意待ち）。**着手は人間の「始めて」を待つ。**
+     dev で見られるようにした（2026-11-29、タスク 2〜4 の最小版）: `LAB_NOTES_DRAFTS=1 pnpm dev` で `/blog/voxel-rain/` などが開く（下書きも出る）。`.env` に `OBSIDIAN_VAULT` と `PUBLIC_MEDIA_BASE_URL` が要る（`.env.example`）。
+     残り: トップのカードの `notes`（タスク 5）、`/blog/` の一覧（タスク 6）、サイトマップ、spec（タスク 7）。
    - (b) 抜き出し方を直すなら、手順は下の「lab notes の現在地」の「抜き出し方」。素材は人間が用意したセッションの書き出し（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`。**リポジトリに入れない**）。
    - (c) vault でのチャットの書き方を決める（下書きで試している形: callout `> [!me]` / `> [!claude]`）。
    - (d) 公開の手順に「その作品のセッションのログからやり取りを抜き出して下書きを置く」段を足すか決める（ログは 30 日で消えていた。`learnings.md` 2026-11-29）。
    - チャットのデザインのモックは Claude の Design のキャンバスにある（リンクは public の履歴に入れない。Codex からは開けないので、見た目の確認は人間に頼む）。
 
 0b. **ブログ・日記まわり（2026-11-28 の続き）**
-   - 確認用の一時フォルダの後片付け: `~/Documents/takumifukasawa/diary-review/`（日記の確認ページ。`serve.py` がポート 4330 で動いていれば止める）と
-     `~/Documents/takumifukasawa/diary-review-rescue/` を、**人間に確認してから**消す（作業が終わったら消すと合意済み。日記は vault に反映済み）。
+   - 確認用の一時フォルダは 2026-11-29 に削除した（`serve.py` も停止）。
    - 見せ方の組み換え（`plans/active/blog-migration.md` タスク 4）: 2026-11-29 に決定。日記は混ぜない、`/blog/` の一覧は全行にサムネイルで作品の記事も混ぜる（実装は lab notes のタスク 6）。
    - AdSense の結果が出たら: 自動広告の除外に `takumifukasawa.com/lab/`、EU・英国向けの同意メッセージ（同タスク 7）。
    - 任意: Cloudflare の WAF で `/diary/` へのクローラーを拒否する（ダッシュボードの操作。人間が決める）。

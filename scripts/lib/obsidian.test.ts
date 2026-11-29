@@ -1,7 +1,7 @@
 // scripts/lib/obsidian.ts: Obsidian notes -> plain Markdown for the site.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { ConvertError, demoteHeadings, imageRefs, isPublished, parseNote, safeFileName, toSiteMarkdown } from './obsidian.ts';
+import { chatToHtml, ConvertError, demoteHeadings, imageRefs, isPublished, parseNote, safeFileName, toSiteMarkdown } from './obsidian.ts';
 
 describe('parseNote / isPublished', () => {
   test('only an explicit publish: true publishes', () => {
@@ -83,4 +83,26 @@ test('safeFileName', () => {
 
 test('demoteHeadings', () => {
   assert.equal(demoteHeadings('# a\n## b\n###### c\n#tag\n```\n# code\n```\n', 2), '### a\n#### b\n###### c\n#tag\n```\n# code\n```\n');
+});
+
+describe('chatToHtml (the exchange in a lab note)', () => {
+  test('messages in a row become one HTML block on one line; text around them stays Markdown', () => {
+    const body = ['intro', '', '> [!me]', '> hello', '> second line', '', '> [!claude]', '> hi `<b>`', '', 'after'].join('\n');
+    assert.equal(
+      chatToHtml(body),
+      [
+        'intro',
+        '',
+        '<div class="chat"><div class="m me"><span class="who">自分</span><p>hello<br>second line</p></div>' +
+          '<div class="m claude"><span class="who">Claude</span><p>hi <code>&lt;b&gt;</code></p></div></div>',
+        '',
+        'after',
+      ].join('\n'),
+    );
+  });
+
+  test('HTML in a message is escaped, other callouts are left for toSiteMarkdown', () => {
+    assert.match(chatToHtml('> [!me]\n> <script>x</script> & "q"\n'), /<p>&lt;script&gt;x&lt;\/script&gt; &amp; &quot;q&quot;<\/p>/);
+    assert.equal(chatToHtml('> [!info] Title\n> body\n'), '> [!info] Title\n> body\n');
+  });
 });

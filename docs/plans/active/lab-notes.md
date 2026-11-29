@@ -29,9 +29,9 @@
 | # | タスク | 状態 | 備考 |
 |---|---|---|---|
 | 1 | vault 側の置き場と frontmatter を決める | 済（2026-11-29） | `12_lab-notes/`。vault の `README.md` のフォルダ表に `11_blog/` と `12_lab-notes/` の行を足した（vault 側は未コミット）。ブログと同じく 1 記事 1 フォルダ（`<slug>/<slug>.md` と画像）。frontmatter は `publish` だけ。タイトル・タグ・poster・日付は sketch 側から導出する（`content-model.md` の「導出できる情報は持たない」） |
-| 2 | 同期（`scripts/diary/sync.ts`、`scripts/lib/diary.ts`）に作品の記事のフォルダを足す | 未着手 | 出力先は `<out>/lab-notes/`。**先に `main` に出してから vault の同期を回す**（決定 0011 の「影響」） |
-| 3 | collection と slug の照合 | 未着手 | `.content/lab-notes/` を読む collection。id はフォルダ名 = slug。対応する sketch が無い・ブログ記事の slug とぶつかる・`lab` / `page` なら止める |
-| 4 | 作品の記事のページ `/blog/<slug>/` | 未着手 | `src/pages/blog/[...slug].astro` が 2 つの collection を読む形か、ページを分けるかは実装時に決める。本文の見た目はブログの記事ページと同じ |
+| 2 | 同期（`scripts/diary/sync.ts`、`scripts/lib/diary.ts`）に作品の記事のフォルダを足す | 済（2026-11-29、`develop`） | 出力先は `<out>/lab-notes/`。**先に `main` に出してから vault の同期を回す**（決定 0011 の「影響」） |
+| 3 | collection と slug の照合 | 済（2026-11-29、`develop`）。照合は `src/pages/blog/[...slug].astro` の getStaticPaths | `.content/lab-notes/` を読む collection。id はフォルダ名 = slug。対応する sketch が無い・ブログ記事の slug とぶつかる・`lab` / `page` なら止める |
+| 4 | 作品の記事のページ `/blog/<slug>/` | 済（2026-11-29、`develop`）。サイトマップへの追加はまだ | `src/pages/blog/[...slug].astro` が 2 つの collection を読む形か、ページを分けるかは実装時に決める。本文の見た目はブログの記事ページと同じ |
 | 5 | トップのカードに `notes` のリンク | 未着手 | 今はカード全体が 1 つの `<a>`。絵 + タイトルの `<a>` と、`notes` の `<a>` に分ける（`<a>` は入れ子にできない） |
 | 6 | `/blog/` の一覧を List 2 にする | 未着手 | 全行にサムネイル。ブログ記事のサムネイルは `og:image` と同じ出し方（本文の最初の画像）で、一覧用に小さく変換する。`blog-migration.md` タスク 4 の一部 |
 | 7 | spec を書き直す | 未着手 | `content-model.md` の `notes`（保留中の `relatedLab` の設計）と `site-v0.md` P1.5 の `/notes/` を、この計画の形に置き換える |
@@ -104,3 +104,8 @@
   （このときは Claude の提案に「却下」「使わなかった」のラベルを付けていたが、同日に外した。決定ログ）
   vault の下書きはキャンバスの内容をそのまま callout に写した（`12_lab-notes/grid-ray-clock/`・`12_lab-notes/greeble-flow/`）。
 - 2026-11-29: 3 本の中身を人間と読み合わせて直した（文脈の抜け・途中で切れた返答・取り違えた返答・言い回し）。人間「これでいったんよさそう」。次は dev で見られる形の実装（未着手）。
+- 2026-11-29: タスク 2〜4 の最小版を `develop` に入れた（人間「始めて」）。
+  - チャットは `scripts/lib/obsidian.ts` の `chatToHtml` が、callout `> [!me]` / `> [!claude]` を 1 行の HTML（`<div class="chat">…`）に変える。本文はエスケープし、インラインコードと改行だけ残す。他の callout は従来どおり引用になる。
+  - 下書きは `LAB_NOTES_DRAFTS=1` のときだけ取り込む（`pnpm dev` 用。Workers Builds では無視。vault から中継リポジトリへの同期は常に `publish: true` だけ）。
+  - 中継リポジトリに `lab-notes/` が無くてもビルドは止めない（まだ 1 本も公開していないため）。公開するときにここを「無ければ止める」にするか決める。
+  - 下書きの冒頭の HTML コメントと「外したもの」「出典」の節は、dev ではページにそのまま出る（コメントはソースに残る）。公開前に消す。

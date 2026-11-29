@@ -1,5 +1,5 @@
 // Content collections. 1:1 with docs/spec/content-model.md — change both in the same commit.
-// `lab`, `blog` (the Hatena Blog migration, docs/plans/active/blog-migration.md) and `diary`. works is added with its
+// `lab`, `blog` (the Hatena Blog migration, docs/plans/active/blog-migration.md), `diary` and `labNotes`. works is added with its
 // first entry (P2).
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
@@ -48,4 +48,12 @@ const diary = defineCollection({
   }),
 });
 
-export const collections = { lab, blog, diary };
+// The build notes of a sketch (docs/plans/active/lab-notes.md). Written in the vault's 12_lab-notes/ and brought into
+// .content/lab-notes/ like the blog. The id is the sketch's slug: the title, tags, date and poster are the sketch's
+// (src/content/lab/<slug>.md), so the note has no fields. Its page is /blog/<slug>/, beside the blog posts.
+const labNotes = defineCollection({
+  loader: glob({ pattern: '*.md', base: './.content/lab-notes' }),
+  schema: z.object({}),
+});
+
+export const collections = { lab, blog, diary, labNotes };

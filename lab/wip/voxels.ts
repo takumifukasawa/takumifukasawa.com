@@ -6,7 +6,7 @@
 //
 // Taps hit `hit`, not `mesh`: the same instances as plain unit cubes, never drawn. The drawn boxes are smaller than
 // a cell and rounded, so a ray could slip between them, cross the hollow inside and hit the far side
-// (2026-10-20: 1-3 % of taps at grid 32, more with a larger bevel). Unit cubes leave no gap.
+// (2026-11-29: 1-3 % of taps at grid 32, more with a larger bevel). Unit cubes leave no gap.
 import { BoxGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import { attribute, positionLocal, wgslFn } from 'three/tsl';
 // Imports BoxGeometry from 'three': the same three.core.js class as 'three/webgpu', so no second copy of three.

@@ -86,7 +86,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 
 1. **撮影モードの共通部分を `lab/core/capture.ts` に出した**（2026-10-17）。`?capture` の判定・`captureView`・`s` で PNG 保存だけ。固定フレームと supersample の配線は作品の `main.ts`（`spec/publish-pipeline.md`）。
    **4 件目の sketch から `../core/capture.ts` を import する**（既存 3 件はコピーのまま）。`quality.ts`・`debug.ts`・`post.ts` のコピーは未判断（作品ごとの差が大きい）。core を変えたときの検査の穴は `tech-debt.md` #4。
-2. **次の sketch を作る**。**途中のものがある: `lab/wip`（叩くと波が伝わる 3D ボクセル。最後に触ったのは 2026-10-20、正は `plans/active/wip.md`、下の「`wip` の現在地」）**。これが本題（評価軸は制作量。`AGENTS.md`）。`pnpm new <slug>`（制作中は `wip`）→ 制作 → 撮影モード（`?capture` → `s`）で poster →
+2. **次の sketch を作る**。**途中のものがある: `lab/wip`（叩くと波が伝わる 3D ボクセル。最後に触ったのは 2026-11-29、正は `plans/active/wip.md`、下の「`wip` の現在地」）**。これが本題（評価軸は制作量。`AGENTS.md`）。`pnpm new <slug>`（制作中は `wip`）→ 制作 → 撮影モード（`?capture` → `s`）で poster →
    **`harness check`（full）** → `main` に `develop` をマージして `pnpm lab:add <slug> --poster <png>`（まず `--dry-run`）。撮影の約束は `spec/publish-pipeline.md` の「撮影のときだけ高品質にする」。
    **実装の前に、何を作るかを相談する**（2026-10-16、voxel rain で先に作り始めて止められた）。
 3. 動画も出すなら: 録画の仕組みはまだ無い（OBS で画面ごと録るなら `?capture&clean`）。`canvas.captureStream` で撮る仕組みを作るなら、作品 2〜3 件で必要になってから。
@@ -112,13 +112,13 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 - セッションの書き出しの出どころ: 人間が 2026-11-29 に用意した（ダウンロードフォルダの `voxel-rain.md` / `grid-ray-clock.md` / `greeble-flow.md`）。手元の Claude Code のログ・cloud のセッションには残っていなかった。
 - vault はこのリポジトリの外。このマシンの `.env` には 2026-11-29 に `OBSIDIAN_VAULT` を足した（vault は `~/Documents/takumifukasawa/obsidian-personal`）。vault の `README.md` のフォルダ表に `11_blog/` と `12_making/` を足した（vault は Obsidian の自動バックアップがコミットする）。
 
-## `wip` の現在地（2026-10-17 着手。叩くと波が伝わる 3D ボクセル）
+## `wip` の現在地（2026-11-29 着手。叩くと波が伝わる 3D ボクセル）
 
 **正は `docs/plans/active/wip.md`**（分担・決定ログ・進捗・未確定事項）。ここには再開の入口だけ書く。
 - 分担は通常どおり（`step.wgsl`・`offset.wgsl`・`color.wgsl`・`shape.ts` は人間）。エージェントが書いた例外は計画の決定ログにある。
 - いまは見た目の調整中（色・ライト・ブルーム・色収差・波の減り方）。値は `?debug` のペインで触り、「save to params.json」で保存する。**値はどれも仮**。
 - 次: 人間が色を詰める → スクショ（`?capture` は計画のタスク 7、未着手）→ グリッドの大きさを決める（未確定事項）。
-- 実機確認は Tailscale Serve（計画の進捗ログ 2026-10-17 に手順）。
+- 実機確認は Tailscale Serve（計画の進捗ログ 2026-11-29 に手順）。
 
 ## `voxel-rain` の現在地（2026-10-16 着手、2026-10-17 公開。旧 `wip`）
 

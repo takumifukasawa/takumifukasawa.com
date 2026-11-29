@@ -19,7 +19,7 @@
 // - No classes: plain state objects + functions, so unused code is tree-shaken (docs/coding.md).
 // - Only 'three/webgpu' and 'three/tsl' in our own code. Importing 'three' too would bundle the WebGL renderer as well.
 //   An example module that imports 'three' for core classes is fine (RoundedBoxGeometry in voxels.ts: they resolve
-//   to the same three.core.js; checked by bundle size, 2026-10-20).
+//   to the same three.core.js; checked by bundle size, 2026-11-29).
 // - fixedUpdate: fixed 60 Hz (time/timeAccumulator.ts). update / render: capped at 60 fps (time/timeSkipper.ts).
 
 import {

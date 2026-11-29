@@ -6,7 +6,7 @@
 //
 // After each step a second, small pass copies the latest state of every surface cell into `shown`, one entry per
 // instance, which the material reads as an instance attribute (voxels.ts). An attribute, not a storage read: in
-// WebGPU compatibility mode a vertex stage may have no storage buffers (plan: decision log 2026-10-18).
+// WebGPU compatibility mode a vertex stage may have no storage buffers (plan: decision log 2026-11-29).
 //
 // Layout, per cell: vec4f(u, v, paint, spare) (plan: decision log). Changing the number of buffers or the size
 // of a cell's state changes this file and the signatures in step.wgsl / color.wgsl.

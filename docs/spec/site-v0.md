@@ -75,6 +75,14 @@ P0 は**サイトのページを `/` の 1 枚だけに留める**（残りは `
 | Production branch | `main` |
 | 環境変数 | `NODE_VERSION=24.21.0` / `PUBLIC_MEDIA_BASE_URL=https://media.takumifukasawa.com` |
 | Custom domain | `takumifukasawa.com`（apex のみ。ダッシュボードで割り当てる。DNS レコードは Cloudflare が自動で作る） |
+| Build watch paths（2026-11-29） | Include `*` / Exclude `docs/*, .harness/*, .claude/*, .agents/*, .codex/*, .githooks/*, .vscode/*, AGENTS.md, CLAUDE.md, lab-archives/*` |
+
+**Build watch paths は「効かないものを外す」形にする**（2026-11-29）。docs やハーネスだけの push でビルドを回さないため。
+落選案: ビルドに効くパスだけを Include に並べる（ディレクトリを足したときに入れ忘れると、出したつもりで出ない。外す形なら忘れても無駄なビルドが 1 回増えるだけ）。
+Exclude に足してよいのは、`pnpm build`（`scripts/diary/fetch.ts`・`astro build`・`scripts/check-dist-images.ts`）が読まないパスだけ。
+**ビルドが読むパスを Exclude のディレクトリに置いたら、ここと Cloudflare の設定を直す。**
+Cloudflare の資料（https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/ 、2026-11-29 に読んだ）では、変更ファイル 0 件・3000 件以上・20 コミット以上の push は絞らずにビルドする。
+PR / プレビューのビルドと Deploy Hook に効くかは資料に書かれていない（確かめた結果は下に追記する）。
 
 カスタムドメインを `wrangler.jsonc` の `routes` に書かないのは、CI の Workers Builds トークンに zone の
 編集権が無く、deploy が落ちるため（理由は `wrangler.jsonc` のコメントにも書いてある）。

@@ -9,7 +9,7 @@
 
 **2026-11-28〜29: 作品の作り方の記事（making）を作り、3 本を本番に出した。** 正は `plans/active/lab-notes.md`、書き方・公開の運用は `writing.md`。
 記事は vault の `12_making/<slug>/<slug>.md` で書き、サイトでは `/blog/<slug>/`（slug は作品と同じ）。Claude とのやり取りを**チャットの形**で見せる。
-`develop` = `main` = `ade166c`（2026-11-29）。3 作品のサイト上の日付は 2026-11-27〜29 に変えた（実際の公開は 2026-10-15〜17。履歴は書き換えない、下の NEXT 0）。
+`develop` = `main`（`git log -1 origin/main` で確かめる）。3 作品のサイト上の日付は 2026-11-27〜29 に変えた（実際の公開は 2026-10-15〜17。履歴は書き換えない、下の NEXT 0）。
 
 **2026-11-27〜28: ブログと日記を入れた。** はてなブログの 42 本を移して `/blog/` に出し（はてな側は JS のリダイレクト）、
 文章は全部 Obsidian の vault で書く形にした（決定 0011。ブログは vault の `11_blog/`、日記は `01_daily/`。`publish: true` だけが出る）。
@@ -77,6 +77,8 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 0b. **ブログ・日記まわり（2026-11-28 の続き）**
    - 確認用の一時フォルダは 2026-11-29 に削除した（`serve.py` も停止）。
    - 見せ方の組み換え（`plans/active/blog-migration.md` タスク 4）: 2026-11-29 に決定。日記は混ぜない、`/blog/` の一覧は全行にサムネイルで作品の記事も混ぜる（実装は lab notes のタスク 6）。
+   - **Build watch paths（2026-11-29）**: docs・ハーネスだけの push では `main` の本番ビルドが走らない（`develop` のプレビューは走る）。**未確認: Deploy Hook（vault の同期）のビルドが絞られないこと**。次にブログか日記が同期されたら、ダッシュボードのビルド一覧で確かめ、`spec/site-v0.md` の該当の節に結果を書く。
+   - 本文の幅（2026-11-29）: 日記とブログの記事は全角約 40 字（`40em`）。左寄せのまま。中央寄せは候補で、デザインは後でまるごと変える（`spec/site-v0.md` の未確定事項）。
    - AdSense の結果が出たら: 自動広告の除外に `takumifukasawa.com/lab/`、EU・英国向けの同意メッセージ（AdSense の「プライバシーとメッセージ」の CMP を使う。自前のダイアログは作らない）と GA4 の Consent Mode（同タスク 7）。
    - プライバシーポリシーに英語版を足した（2026-11-29、`src/pages/privacy.astro`）。
    - 任意: Cloudflare の WAF で `/diary/` へのクローラーを拒否する（ダッシュボードの操作。人間が決める）。
@@ -84,7 +86,7 @@ cp .env.example .env                    # R2 のトークンをパスワード�
 
 1. **撮影モードの共通部分を `lab/core/capture.ts` に出した**（2026-10-17）。`?capture` の判定・`captureView`・`s` で PNG 保存だけ。固定フレームと supersample の配線は作品の `main.ts`（`spec/publish-pipeline.md`）。
    **4 件目の sketch から `../core/capture.ts` を import する**（既存 3 件はコピーのまま）。`quality.ts`・`debug.ts`・`post.ts` のコピーは未判断（作品ごとの差が大きい）。core を変えたときの検査の穴は `tech-debt.md` #4。
-2. **次の sketch を作る**。これが本題（評価軸は制作量。`AGENTS.md`）。`pnpm new <slug>`（制作中は `wip`）→ 制作 → 撮影モード（`?capture` → `s`）で poster →
+2. **次の sketch を作る**。**途中のものがある: `lab/wip`（叩くと波が伝わる 3D ボクセル。最後に触ったのは 2026-10-20、正は `plans/active/wip.md`、下の「`wip` の現在地」）**。これが本題（評価軸は制作量。`AGENTS.md`）。`pnpm new <slug>`（制作中は `wip`）→ 制作 → 撮影モード（`?capture` → `s`）で poster →
    **`harness check`（full）** → `main` に `develop` をマージして `pnpm lab:add <slug> --poster <png>`（まず `--dry-run`）。撮影の約束は `spec/publish-pipeline.md` の「撮影のときだけ高品質にする」。
    **実装の前に、何を作るかを相談する**（2026-10-16、voxel rain で先に作り始めて止められた）。
 3. 動画も出すなら: 録画の仕組みはまだ無い（OBS で画面ごと録るなら `?capture&clean`）。`canvas.captureStream` で撮る仕組みを作るなら、作品 2〜3 件で必要になってから。

@@ -59,6 +59,7 @@ describe('syncSite', () => {
     day('202611', '20261101', '---\npublish: true\n---\n# 20261101\n\n![[Pasted image 1.jpg]]\n\n[[secret note]] %%hidden%%\n');
     day('202611', '20261102', '---\npublish: false\n---\n# 20261102\n\nprivate\n');
     day('202611', '20261103', '# 20261103\n\nno properties\n');
+    day('202611', '202611', '---\npublish: false\n---\nmisnamed, but not published: ignored\n');
     day('202611', '20261104', '---\npublish: true\n---\n# 20261104\n\n![[old.png]]\n');
     writeFileSync(join(vault, '01_daily', '202611', 'Pasted image 1.jpg'), await photoWithMetadata());
     mkdirSync(join(vault, '99_attachments'));
@@ -149,6 +150,14 @@ describe('syncSite', () => {
     writeFileSync(join(vault, '12_making', 'rain', 'other.md'), '---\npublish: true\n---\nx\n');
     await assert.rejects(syncSite(vault, out), /12_making\/<slug>\/<slug>\.md/);
     rmSync(join(vault, '12_making', 'rain', 'other.md'));
+  });
+
+  test('a published day with a misnamed file stops the run', async () => {
+    const v = mkdtempSync(join(tmpdir(), 'vault-'));
+    mkdirSync(join(v, '01_daily', '202611'), { recursive: true });
+    writeFileSync(join(v, '01_daily', '202611', '202611.md'), '---\npublish: true\n---\nx\n');
+    await assert.rejects(syncSite(v, mkdtempSync(join(tmpdir(), 'relay-'))), /must be named YYYYMMDD/);
+    rmSync(v, { recursive: true, force: true });
   });
 
   test('a missing image stops the run before anything is written', async () => {

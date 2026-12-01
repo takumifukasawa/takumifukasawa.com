@@ -93,9 +93,10 @@ const withImages = (notePath: string, id: string, body: string, resolveImage: Re
 // Builds one published day: converted Markdown plus the list of images to copy. Not published -> undefined.
 export const buildDay = (vault: string, notePath: string, resolveImage: Resolver): EntryOut | undefined => {
   const id = basename(notePath, '.md');
-  if (!/^\d{8}$/.test(id)) throw new Error(`${relative(vault, notePath)}: a daily note must be named YYYYMMDD.md`);
   const note = parseNote(readFileSync(notePath, 'utf8'));
+  // Unpublished notes are never looked at further: a stray file under 01_daily/ must not stop the sync.
   if (!isPublished(note)) return undefined;
+  if (!/^\d{8}$/.test(id)) throw new Error(`${relative(vault, notePath)}: a daily note must be named YYYYMMDD.md`);
   const { body, images } = withImages(notePath, id, note.body, resolveImage);
   const date = `${id.slice(0, 4)}-${id.slice(4, 6)}-${id.slice(6, 8)}`;
   // The page shows the date itself, so the note's own "# YYYYMMDD" title line is dropped (it would be a second h1).

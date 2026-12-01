@@ -3,7 +3,13 @@
 
 // The first ~120 characters of the body's prose, for <meta name="description"> / og:description.
 // Code, images, embeds, HTML tags and Markdown syntax are dropped; links keep their text.
+// Nothing after `<!-- more -->` (written `%%more%%` in the vault) is used, so a spoiler stays out of it.
 export const excerpt = (markdown: string, max = 120): string => {
+  const more = markdown.indexOf('<!-- more -->');
+  if (more >= 0) {
+    const text = excerpt(markdown.slice(0, more), max);
+    return text && !text.endsWith('…') ? `${text}…` : text;
+  }
   // Escaped characters (\_ in Point\_Size) are set aside first, so stripping emphasis markers cannot eat them.
   const escaped: string[] = [];
   const text = markdown
@@ -11,7 +17,7 @@ export const excerpt = (markdown: string, max = 120): string => {
     .replace(/^(`{3,})[^\n]*\n[\s\S]*?\n\1\s*$/gm, ' ') // fenced code
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ') // images
     .replace(/<div class="embed"[\s\S]*?<\/div>/g, ' ') // click-to-load embeds
-    .replace(/<[^>]+>/g, ' ') // other HTML tags (keeps their text)
+    .replace(/<\/?[A-Za-z!][^>]*>/g, ' ') // other HTML tags and comments (keeps their text); <母> is prose, not a tag
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links -> their text
     .replace(/`([^`]*)`/g, '$1') // inline code
     .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '') // headings, quotes, list markers

@@ -58,6 +58,10 @@ describe('toSiteMarkdown', () => {
     assert.equal(toSiteMarkdown('a %%secret%% b\n%%\nprivate\nlines\n%%\nc', url), 'a  b\n\nc');
   });
 
+  test('%%more%% is kept as <!-- more -->', () => {
+    assert.equal(toSiteMarkdown('a\n%%more%%\nb %% more %% c', url), 'a\n<!-- more -->\nb <!-- more --> c');
+  });
+
   test('callouts become a quote with a bold title', () => {
     assert.equal(toSiteMarkdown('> [!info] Title\n> body\n> [!note]\n> more', url), '> **Title**\n> body\n>\n> more');
   });

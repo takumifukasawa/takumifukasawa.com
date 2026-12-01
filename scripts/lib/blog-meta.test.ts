@@ -26,6 +26,16 @@ describe('excerpt', () => {
   test('cuts long text and marks the cut', () => {
     assert.equal(excerpt('あ'.repeat(130), 120), `${'あ'.repeat(120)}…`);
   });
+
+  test('keeps angle-bracketed prose that is not a tag', () => {
+    assert.equal(excerpt('<母>との別れ <b>太字</b>'), '<母>との別れ 太字');
+  });
+
+  test('stops at <!-- more --> and marks the cut', () => {
+    assert.equal(excerpt('ゴジラを観た。\n<!-- more -->\nネタバレ'), 'ゴジラを観た。…');
+    assert.equal(excerpt('<!-- more -->\nネタバレ'), '');
+    assert.equal(excerpt(`${'あ'.repeat(130)}\n<!-- more -->\nネタバレ`, 120), `${'あ'.repeat(120)}…`);
+  });
 });
 
 describe('firstImagePath', () => {

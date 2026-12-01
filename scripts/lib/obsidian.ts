@@ -56,16 +56,21 @@ export const imageRefs = (body: string): ImageRef[] => {
   return refs;
 };
 
+// Where the excerpt stops (src/lib/blog.ts). An HTML comment, so the page shows nothing there.
+export const MORE = '<!-- more -->';
+
 export class ConvertError extends Error {}
 
 // Converts a note body. `imageUrl` maps an image ref's target to the path the page should use.
 // - `%% comments %%` are dropped: they are private by definition (Obsidian never renders them).
+//   `%%more%%` is the exception: it becomes `<!-- more -->`, where excerpt() stops (spoilers stay out of lists and
+//   link previews).
 // - `[[note]]` / `[[note|alias]]` become plain text: links into the vault point at notes that are not published.
 // - `![[note]]` (embedding another note) is refused: inlining it would publish that note, dropping it would
 //   silently lose text. The writer decides.
 // - Callouts (`> [!info] Title`) become a plain quote with the title in bold.
 export const toSiteMarkdown = (body: string, imageUrl: (target: string) => string): string => {
-  const withoutComments = outsideCode(body, (t) => t.replace(/%%[\s\S]*?%%/g, ''));
+  const withoutComments = outsideCode(body, (t) => t.replace(/%%\s*more\s*%%/g, MORE).replace(/%%[\s\S]*?%%/g, ''));
   // Markdown images first: the `![[...]]` replacement below produces Markdown images, which must not be mapped twice.
   return outsideCode(withoutComments, (text) =>
     text

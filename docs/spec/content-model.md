@@ -161,7 +161,7 @@ const blog = z.object({
   日記と同じ仕組みでビルドの前に `.content/blog/` に入る（`../plans/active/diary-pipeline.md`）。vault 側は `publish: true` の記事だけが出る。
   移した時点の 42 本は、切り替えの前後でページの HTML が同じ（画像のハッシュを除く）ことを確かめた。
 - 本文の画像は記事の隣（`.content/blog/<id>/`）。Astro の画像最適化に通す。写すときにメタデータを消す。
-- **meta description と og:image は本文から導出する**（`src/lib/blog.ts`）。description は `description` があればそれ、無ければ本文の冒頭 120 字。
+- **meta description と og:image は本文から導出する**（`src/lib/blog.ts`）。description は `description` があればそれ、無ければ本文の冒頭 120 字（`<!-- more -->` があればその手前まで。vault では `%%more%%` と書く。2026-12-01、ネタバレを一覧とプレビューに出さないため）。
   og:image は本文の最初の画像を 1200px 幅の JPEG にしたもの（画像の無い記事は付けない）。frontmatter には持たない。
 - 移行元の URL（はてな）は持たない。`/entry/<id>` から導出できる。対応表は `src/data/hatena-redirects.json`（`scripts/hatena/import.ts` が書く）。
 

@@ -58,7 +58,7 @@ describe('pushSummary', () => {
   });
 
   test('commits that touch only what the build ignores are left out; nothing else -> no message', () => {
-    const docs = commit('docs: handoff', '', ['M', 'docs/handoff.md'], ['M', 'AGENTS.md']);
+    const docs = commit('docs: handoff', '', ['M', 'docs/handoff.md'], ['M', 'AGENTS.md'], ['A', 'workers/vault-sync-cron/index.ts']);
     assert.equal(pushSummary([docs]), undefined);
     assert.equal(pushSummary([docs, commit('site: z', '', ['M', 'package.json'])]), 'main: 1commit\n- site: z');
   });

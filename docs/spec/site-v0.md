@@ -75,7 +75,7 @@ P0 は**サイトのページを `/` の 1 枚だけに留める**（残りは `
 | Production branch | `main` |
 | 環境変数 | `NODE_VERSION=24.21.0` / `PUBLIC_MEDIA_BASE_URL=https://media.takumifukasawa.com` |
 | Custom domain | `takumifukasawa.com`（apex のみ。ダッシュボードで割り当てる。DNS レコードは Cloudflare が自動で作る） |
-| Build watch paths（2026-11-29） | Include `*` / Exclude `docs/*, .harness/*, .claude/*, .agents/*, .codex/*, .githooks/*, .vscode/*, AGENTS.md, CLAUDE.md, lab-archives/*` |
+| Build watch paths（2026-11-29） | Include `*` / Exclude `docs/*, .harness/*, .claude/*, .agents/*, .codex/*, .githooks/*, .vscode/*, AGENTS.md, CLAUDE.md, lab-archives/*, workers/*`（`workers/*` は 2026-12-06。手で deploy する別の Worker なので） |
 
 **Build watch paths の Exclude を変えたら、`scripts/lib/push-summary.ts` の `IGNORED` も同じにする**（push の通知が同じ一覧で docs だけのコミットを外している）。
 **Build watch paths は「効かないものを外す」形にする**（2026-11-29）。docs やハーネスだけの push でビルドを回さないため。
@@ -95,6 +95,8 @@ PR / プレビューのビルドと Deploy Hook に効くかは資料に書か�
 | Queue | `builds-event-subscriptions`（無料プランの枠: 1 日 10,000 回。1 ビルドで 10 回前後） |
 | Event Subscription | `takumifukasawa-com-builds`: ソース `workersBuilds.worker`・Worker `takumifukasawa-com`・イベント `build.succeeded,build.failed,build.canceled` |
 | 通知の Worker | `build-notify`（Queue を読み、Slack に投稿する。開始のイベントは投稿しない）。secret `SLACK_WEBHOOK_URL` = 自分の Slack アプリの Incoming Webhook。`CLOUDFLARE_API_TOKEN` は入れていない（入れると成功時に workers.dev の URL、失敗時にエラーログが付く） |
+
+| vault の同期の起こし役 | `vault-sync-cron`（`workers/vault-sync-cron/`。毎時 17 分に vault の「publish site contents」を workflow_dispatch で起こす。2026-12-06。理由は `docs/writing.md`）。secret `GITHUB_TOKEN` = fine-grained token（vault のリポジトリだけ・Actions: Read and write。名前 `vault-sync-cron`。期限なし（2026-12-06、人間）。漏れたら GitHub で revoke して作り直す）、`SLACK_WEBHOOK_URL` = 起こすのに失敗したときの投稿先（任意）。deploy は手で `npx wrangler deploy -c workers/vault-sync-cron/wrangler.jsonc` |
 
 - 本番以外のブランチはビルドしない設定なので、通知は `main` のビルド（push と Deploy Hook）の分だけ。
 - `main` への push では、GitHub Actions（`.github/workflows/notify-push.yml`・`scripts/notify/push-summary.ts`）が「何が変わったか」を同じチャンネルに流す: 追加・更新したページの URL（作品と、1 つのファイルで作るページ: トップ・about・privacy・ブログ一覧・日記一覧。記事・日記の型や `Base.astro` のように多くのページに効くファイルは URL を並べず、「多くのページ（共通の部分）」の 1 行だけ）と、コミットごとに 1 行（本文の `ja:` の行。無ければ件名。`docs/coding.md`）。docs・ハーネスだけのコミットは出さない（Build watch paths の Exclude と同じ一覧を持つ。**片方を変えたらもう片方も**）。secret はこのリポジトリの `SLACK_WEBHOOK_URL`。

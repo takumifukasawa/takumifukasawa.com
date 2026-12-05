@@ -18,6 +18,7 @@ const IGNORED = [
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
   /^lab-archives\//,
+  /^workers\//,
 ];
 
 export type Commit = { subject: string; body: string; files: { status: string; path: string }[] };

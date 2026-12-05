@@ -15,7 +15,7 @@
     "dev:lab": "node scripts/dev-lab.ts",
     "lab:build": "node scripts/lab-build.ts",
     "lab:rebuild": "node scripts/lab-build.ts",
-    "test": "node --test \"scripts/**/*.test.ts\"",
+    "test": "node --test \"scripts/**/*.test.ts\" \"workers/**/*.test.ts\"",
     "lab:add": "node scripts/lab-add.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

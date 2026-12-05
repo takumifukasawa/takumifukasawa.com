@@ -2,7 +2,8 @@
 # .github/workflows/publish-site-contents.yml. Kept here so it is reviewed and versioned with the script it runs;
 # copy it into the vault when it changes (docs/plans/active/diary-pipeline.md, task 5).
 #
-# Every hour (and on demand), it takes the published days out of the vault with scripts/diary/sync.ts from this
+# Started every hour by the Cloudflare Worker vault-sync-cron (workers/vault-sync-cron/: GitHub dropped most of the
+# schedule runs below, which stay as a fallback), and on demand. It takes the published days out of the vault with scripts/diary/sync.ts from this
 # public repo's main branch, writes them into the private relay repo site-contents-internal, and asks Cloudflare to
 # rebuild the site only when something changed. The vault itself never leaves GitHub.
 #

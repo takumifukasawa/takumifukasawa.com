@@ -1,0 +1,17 @@
+// The hourly trigger for the vault sync. See index.ts for why it exists and how it is deployed.
+{
+  "name": "vault-sync-cron",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-05",
+  // No HTTP route: it only runs on the cron.
+  "workers_dev": false,
+  "preview_urls": false,
+  // Minute 17, the same as the workflow's own schedule (docs/writing.md). UTC, which does not matter hourly.
+  "triggers": { "crons": ["17 * * * *"] },
+  "vars": {
+    "REPO": "takumifukasawa/obsidian-personal",
+    "WORKFLOW": "publish-site-contents.yml",
+    "REF": "main",
+  },
+  "observability": { "enabled": true },
+}

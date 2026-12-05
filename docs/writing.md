@@ -15,12 +15,13 @@
 
 1. 公開したいノートの `publish` を `true` にする（Obsidian のチェックボックス）。`true` 以外（無い・`false`・打ち間違い）は出ない。
 2. vault が GitHub に push されるのを待つ（Obsidian Git の自動バックアップ）。
-3. vault の Actions「publish site contents」が **毎時 17 分**に走り、変わったときだけサイトを作り直す（1〜2 分）。
-   17 分なのは、GitHub Actions の定時実行が毎時 0 分のような区切りでは混んで遅れたり飛ばされたりしやすいため、半端な分にした（と思われる。2026-11-28 に書いたときの理由は残っていない。2026-12-05 に推測で書き足した）。17 に意味は無い。定時実行は数分〜十数分遅れることがある。
+3. Cloudflare の Worker `vault-sync-cron` が**毎時 17 分**に vault の Actions「publish site contents」を起こし、変わったときだけサイトを作り直す（1〜2 分）。
+   Actions 自身の `schedule`（毎時 17 分）は GitHub に大半を落とされていた（2026-12-05 は 1 日 2〜3 回しか走らず、00:00 に公開した日記が 05:33 に出た）。そのため 2026-12-06 から Cloudflare の Cron Trigger で起こす（`workers/vault-sync-cron/`）。Actions 自身の `schedule` は予備として残す。
+   17 分なのは、GitHub Actions の定時実行が毎時 0 分のような区切りでは混んで遅れたり飛ばされたりしやすいため、半端な分にした（と思われる。2026-11-28 に書いたときの理由は残っていない）。Worker も同じ分にそろえた。17 に意味は無い。
 
 出ると Slack に、公開・更新・非公開にしたページの一覧（vault の Actions から。20 件を超えたら件数だけ）と、ビルドの成功・失敗（Cloudflare から）が届く（2026-12-05）。
 
-公開まで最大 1 時間ちょっと。**急ぐとき**は、vault のリポジトリの Actions →「publish site contents」→ Run workflow
+公開まで最大 1 時間ちょっと（`vault-sync-cron` が動いていれば）。**急ぐとき**は、vault のリポジトリの Actions →「publish site contents」→ Run workflow
 （または `gh workflow run "publish site contents" -R takumifukasawa/obsidian-personal`）。vault が push 済みであること。
 
 ## 非公開に戻す

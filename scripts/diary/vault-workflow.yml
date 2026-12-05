@@ -9,6 +9,9 @@
 # Secrets in the vault repo (Settings > Secrets and variables > Actions):
 #   SITE_CONTENTS_DEPLOY_KEY  private half of the relay repo's read-write deploy key ("vault-actions-writer")
 #   SITE_DEPLOY_HOOK_URL      the Workers Builds deploy hook of takumifukasawa-com (docs/references/cloudflare-deploy-hooks.md)
+#   SLACK_WEBHOOK_URL         optional: the Slack incoming webhook that also gets the build notifications
+#                             (docs/spec/site-v0.md). When set, each sync posts the pages it published, updated or
+#                             took down (scripts/diary/changes.ts). Without it the sync runs as before.
 name: publish site contents
 
 on:
@@ -72,14 +75,22 @@ jobs:
         working-directory: relay
         env:
           DEPLOY_HOOK: ${{ secrets.SITE_DEPLOY_HOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           git add -A
           if git diff --cached --quiet; then
             echo "No change in the published contents; the site is not rebuilt."
             exit 0
           fi
+          # Before the commit, while the changes are staged. Best effort: a failure here never holds back the sync.
+          node ../site/scripts/diary/changes.ts . > "$RUNNER_TEMP/changes.json" || echo "Could not list the changed pages."
           git -c user.name="site-contents-sync" -c user.email="site-contents-sync@users.noreply.github.com" \
             commit --quiet -m "sync from vault ${GITHUB_SHA::7}"
           git push --quiet origin HEAD:main
           curl -fsS -X POST "$DEPLOY_HOOK" -o /dev/null
           echo "Pushed and asked Cloudflare to rebuild the site."
+          # The list of changed pages, after the push so a failed post never holds back the site. Best effort.
+          if [ -n "$SLACK_WEBHOOK_URL" ] && [ -s "$RUNNER_TEMP/changes.json" ]; then
+            curl -sS -X POST -H 'Content-Type: application/json' --data @"$RUNNER_TEMP/changes.json" "$SLACK_WEBHOOK_URL" -o /dev/null \
+              || echo "Could not post the list of changed pages to Slack."
+          fi

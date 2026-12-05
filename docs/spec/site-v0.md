@@ -77,6 +77,7 @@ P0 は**サイトのページを `/` の 1 枚だけに留める**（残りは `
 | Custom domain | `takumifukasawa.com`（apex のみ。ダッシュボードで割り当てる。DNS レコードは Cloudflare が自動で作る） |
 | Build watch paths（2026-11-29） | Include `*` / Exclude `docs/*, .harness/*, .claude/*, .agents/*, .codex/*, .githooks/*, .vscode/*, AGENTS.md, CLAUDE.md, lab-archives/*` |
 
+**Build watch paths の Exclude を変えたら、`scripts/lib/push-summary.ts` の `IGNORED` も同じにする**（push の通知が同じ一覧で docs だけのコミットを外している）。
 **Build watch paths は「効かないものを外す」形にする**（2026-11-29）。docs やハーネスだけの push でビルドを回さないため。
 落選案: ビルドに効くパスだけを Include に並べる（ディレクトリを足したときに入れ忘れると、出したつもりで出ない。外す形なら忘れても無駄なビルドが 1 回増えるだけ）。
 Exclude に足してよいのは、`pnpm build`（`scripts/diary/fetch.ts`・`astro build`・`scripts/check-dist-images.ts`）が読まないパスだけ。
@@ -96,6 +97,8 @@ PR / プレビューのビルドと Deploy Hook に効くかは資料に書か�
 | 通知の Worker | `build-notify`（Queue を読み、Slack に投稿する。開始のイベントは投稿しない）。secret `SLACK_WEBHOOK_URL` = 自分の Slack アプリの Incoming Webhook。`CLOUDFLARE_API_TOKEN` は入れていない（入れると成功時に workers.dev の URL、失敗時にエラーログが付く） |
 
 - `develop` のプレビュービルドも `takumifukasawa-com` のビルドなので通知が来る。
+- `main` への push では、GitHub Actions（`.github/workflows/notify-push.yml`・`scripts/notify/push-summary.ts`）が「何が変わったか」を同じチャンネルに流す: 追加・更新したページの URL（作品と、1 つのファイルで作るページ: トップ・about・privacy・ブログ一覧・日記一覧。記事・日記の型や `Base.astro` のように多くのページに効くファイルは URL を並べず、「多くのページ（共通の部分）」の 1 行だけ）と、コミットごとに 1 行（本文の `ja:` の行。無ければ件名。`docs/coding.md`）。docs・ハーネスだけのコミットは出さない（Build watch paths の Exclude と同じ一覧を持つ。**片方を変えたらもう片方も**）。secret はこのリポジトリの `SLACK_WEBHOOK_URL`。
+- 日記・ブログ・making の同期では、vault の Actions が別に「公開・更新・非公開にしたページの一覧」を同じチャンネルに流す（`scripts/diary/changes.ts`。vault の secret `SLACK_WEBHOOK_URL`）。中身の変更だけを並べるので、デザインやコードの変更（`main` への push）は一覧にならない。
 - 止めるとき: `wrangler queues subscription` で Subscription を消すか無効にする（Worker と Queue は残してよい）。
 - Webhook の URL を入れ直すときは、ダッシュボードの `build-notify` → Settings → Variables and Secrets で。`!` 付きで `wrangler secret put` を実行すると、入力を待たずに空の値が入る（2026-12-05 に踏んだ）。
 

@@ -67,3 +67,13 @@ three では `ShaderChunk` / `ShaderLib` / `shaderIDs` の 3 箇所で踏んだ�
 - `?clean` が付いている時は debug UI（Tweakpane）を出さない（録画用。決定 0004）。
 - shader は `import frag from './frag.glsl?raw'` で読む（プラグイン不要）。
 - 公開版では `console.*` が消える（terser の `drop_console`）。
+
+## コミットメッセージ（2026-12-05）
+
+- 件名は英語で `area: ...`（`site:` / `lab:` / `lab/<slug>:` / `docs:` / `harness:` など。`git log --format=%s -15` に合わせる）。
+- **本番に出るコミット（docs・ハーネスだけのもの以外）は、本文に `ja: ` で始まる 1 行を足す。** `main` に push すると、この行が Slack に流れる
+  （`.github/workflows/notify-push.yml`。無ければ件名が流れる）。
+  - 件名と同じ中身を日本語で書く。言い換え・要約・感想を足さない。
+  - 専門用語・固有名・コードの名前は原語のまま（`commit`、`push`、`max-width`、`WebGPU` など）。
+  - 例: 件名 `site: one centred 60rem column for every page` → `ja: site: 全ページを幅 60rem の 1 列にして中央に置く`
+

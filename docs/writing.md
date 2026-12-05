@@ -17,6 +17,8 @@
 2. vault が GitHub に push されるのを待つ（Obsidian Git の自動バックアップ）。
 3. vault の Actions「publish site contents」が **毎時 17 分**に走り、変わったときだけサイトを作り直す（1〜2 分）。
 
+出ると Slack に、公開・更新・非公開にしたページの一覧（vault の Actions から。20 件を超えたら件数だけ）と、ビルドの成功・失敗（Cloudflare から）が届く（2026-12-05）。
+
 公開まで最大 1 時間ちょっと。**急ぐとき**は、vault のリポジトリの Actions →「publish site contents」→ Run workflow
 （または `gh workflow run "publish site contents" -R takumifukasawa/obsidian-personal`）。vault が push 済みであること。
 

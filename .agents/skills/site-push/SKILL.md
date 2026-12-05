@@ -14,6 +14,7 @@ description: このリポジトリで commit → develop に push、頼まれた
 2. **コミットする**
    - `lab/<slug>/` を触ったなら、先に `pnpm lab:build <slug>`（コメントだけの変更でも。pre-commit の `lab build in sync` が求める）。更新される `lab/.build-meta/<slug>.json` と `public/lab/<slug>/` も一緒にステージする（入れ忘れても検査は通ってしまう）。
    - 件名は英語で `area: ...`（`site:` / `lab:` / `lab/<slug>:` / `docs:` / `docs(plan):` / `docs(spec):` / `harness:`。`git log --format=%s -15` で合わせる）。
+   - 本番に出るコミットは、本文に `ja: ` の 1 行（件名と同じ中身の日本語。専門用語は原語のまま、言い換えない）を足す。`main` への push で Slack に流れる（`docs/coding.md` のコミットメッセージ）。
    - 本文の最後は `Co-Authored-By:` の行だけ。**`Claude-Session:` の行・claude.ai のリンクは入れない**（push-gate が止める）。
    - zsh でファイルを回すループは `bash -c` で包む。
 3. **検査（push する場合）**: `bash .harness/bin/harness check --full`。落ちたらエラー文の修復手順に従って直し、2 に戻る。検査を弱めない。

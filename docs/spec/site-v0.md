@@ -86,6 +86,19 @@ PR / プレビューのビルドと Deploy Hook に効くかは資料に書か�
 **確かめた結果（2026-11-29）**: `docs/spec/site-v0.md` だけを変えたコミットを `develop` と `main` に push すると、`main` はビルドされず、`develop` はビルドされた。
 `docs/*` は下の階層まで効く。`develop` のプレビュービルドには効かない（毎回走る。本番には出ないので放っておく）。Deploy Hook は未確認。
 
+**ビルドの結果を Slack に流す**（2026-12-05、人間）。Cloudflare の公式の仕組み（Workers Builds の Event Subscriptions → Queue → Worker）で、コードはこのリポジトリに無い。
+雛形 `cloudflare/templates` の `workers-builds-notifications-template`（2026-11-18 の版）を、名前を変えて `workers_dev: false`・静的ページ無しにしてそのままデプロイした。
+
+| もの | 名前・中身 |
+|---|---|
+| Queue | `builds-event-subscriptions`（無料プランの枠: 1 日 10,000 回。1 ビルドで 10 回前後） |
+| Event Subscription | `takumifukasawa-com-builds`: ソース `workersBuilds.worker`・Worker `takumifukasawa-com`・イベント `build.succeeded,build.failed,build.canceled` |
+| 通知の Worker | `build-notify`（Queue を読み、Slack に投稿する。開始のイベントは投稿しない）。secret `SLACK_WEBHOOK_URL` = 自分の Slack アプリの Incoming Webhook。`CLOUDFLARE_API_TOKEN` は入れていない（入れると成功時に workers.dev の URL、失敗時にエラーログが付く） |
+
+- `develop` のプレビュービルドも `takumifukasawa-com` のビルドなので通知が来る。
+- 止めるとき: `wrangler queues subscription` で Subscription を消すか無効にする（Worker と Queue は残してよい）。
+- Webhook の URL を入れ直すときは、ダッシュボードの `build-notify` → Settings → Variables and Secrets で。`!` 付きで `wrangler secret put` を実行すると、入力を待たずに空の値が入る（2026-12-05 に踏んだ）。
+
 カスタムドメインを `wrangler.jsonc` の `routes` に書かないのは、CI の Workers Builds トークンに zone の
 編集権が無く、deploy が落ちるため（理由は `wrangler.jsonc` のコメントにも書いてある）。
 
@@ -195,5 +208,5 @@ Lighthouse までは測らない — iframe を外し画像を R2 に出した�
 
 - （解決済 2026-10-08）作品も同じドメインに置き、URL は `takumifukasawa.com/lab/<slug>/`。決定 0001 を参照
 - フォント・配色・レイアウトの方向性（作品が主役なので低彩度・余白重視を想定）→ P1 着手時に決める
-  - 本文の幅だけ先に決めた（2026-11-29）: 日記の 1 日とブログの記事（making 含む）は `max-width: 40em`（全角約 40 字、文庫本の 1 行に近い）。左寄せのまま。**中央寄せも候補**（人間「中央レイアウトにしたいかも」）。デザインは後でまるごと変える前提の暫定
+  - 本文の幅だけ先に決めた（2026-11-29）: 日記の 1 日とブログの記事（making 含む）は `max-width: 40em`（全角約 40 字、文庫本の 1 行に近い）。2026-12-05 から**サイト全体を幅 60rem の 1 列にして中央に置く**（人間。`Base.astro` の `body`）: ヘッダー・本文・フッター・トップの作品グリッドが同じ幅で左端がそろう。記事・日記の本文もこの幅（40em から広げた。人間「狭すぎる」）。落選案: 本文の列だけを中央に置き、ページごとに幅を変える（中身の短いページが枠の中で左に寄って見え、ページを移ると位置が跳ねる。ヘッダーとずれる）。デザインは後でまるごと変える前提の暫定
   - フォントだけ先に決めた（2026-10-15）: **M PLUS 1 Code**（Google Fonts。日本語入りの等幅。日本語のタイトルを英字と同じ書体で出すため）。Google Fonts の分割配信に任せ、自前のサブセット化はしない。P1 で変えてよい

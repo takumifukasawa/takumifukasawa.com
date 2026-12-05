@@ -53,8 +53,11 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
     list-style: none;
   }
 
+  /* inline-grid: the link is as wide as its title, not the row, so the blank past a short title is not a link.
+     The date and thumbnail columns are fixed widths, so the titles still line up. */
   .posts a {
-    display: grid;
+    display: inline-grid;
+    max-width: 100%;
     grid-template-columns: 7em 96px 1fr;
     gap: 0 1rem;
     align-items: center;

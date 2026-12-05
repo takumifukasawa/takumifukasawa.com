@@ -55,7 +55,9 @@ const ymd = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' 
     color: var(--dim);
   }
 
+  /* As wide as its text, not the row: the blank past the end of a short line is not a link. */
   a {
+    justify-self: start;
     color: var(--fg);
     text-decoration: none;
   }

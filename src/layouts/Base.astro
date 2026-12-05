@@ -130,8 +130,11 @@ const links = [
     background: var(--bg);
   }
 
+  /* Every page is one column in the middle of the screen, the header and footer included, so their left edges
+     line up with the content's and nothing jumps between pages (2026-12-05). */
   body {
-    margin: 0;
+    max-width: 60rem;
+    margin: 0 auto;
     padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 5vw, 4rem);
     background: var(--bg);
     color: var(--fg);

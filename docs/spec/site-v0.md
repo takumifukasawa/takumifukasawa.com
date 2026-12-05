@@ -70,7 +70,7 @@ P0 は**サイトのページを `/` の 1 枚だけに留める**（残りは `
 | Build command | `pnpm build` |
 | Deploy command | `npx wrangler deploy` |
 | Preview command | `npx wrangler versions upload`（`npx wrangler preview` は wrangler 4 に無い） |
-| Enable Preview builds | on（PR のプレビュー URL） |
+| プレビューのビルド | **off**（2026-12-05、人間。`develop` のプレビュー URL は使っていない。`main` に出すたびにビルドと Slack の通知が 2 回ずつになっていた）。2026-12-05 の時点で、ダッシュボードは Settings → Builds が「Production」「Previews Base」の 2 つのタブに分かれた形（Worker Previews）になっており、「Previews Base」の「Builds for Preview branches」がオフ。上の Preview command は「Previews Base」側で `npx wrangler preview` になっている |
 | Protect with Cloudflare Access | off（公開サイト） |
 | Production branch | `main` |
 | 環境変数 | `NODE_VERSION=24.21.0` / `PUBLIC_MEDIA_BASE_URL=https://media.takumifukasawa.com` |
@@ -85,7 +85,7 @@ Exclude に足してよいのは、`pnpm build`（`scripts/diary/fetch.ts`・`as
 Cloudflare の資料（https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/ 、2026-11-29 に読んだ）では、変更ファイル 0 件・3000 件以上・20 コミット以上の push は絞らずにビルドする。
 PR / プレビューのビルドと Deploy Hook に効くかは資料に書かれていない。
 **確かめた結果（2026-11-29）**: `docs/spec/site-v0.md` だけを変えたコミットを `develop` と `main` に push すると、`main` はビルドされず、`develop` はビルドされた。
-`docs/*` は下の階層まで効く。`develop` のプレビュービルドには効かない（毎回走る。本番には出ないので放っておく）。Deploy Hook は未確認。
+`docs/*` は下の階層まで効く。`develop` のプレビュービルドには効かなかった（毎回走っていた。2026-12-05 に本番以外のブランチのビルドを止めた）。Deploy Hook は未確認。
 
 **ビルドの結果を Slack に流す**（2026-12-05、人間）。Cloudflare の公式の仕組み（Workers Builds の Event Subscriptions → Queue → Worker）で、コードはこのリポジトリに無い。
 雛形 `cloudflare/templates` の `workers-builds-notifications-template`（2026-11-18 の版）を、名前を変えて `workers_dev: false`・静的ページ無しにしてそのままデプロイした。
@@ -96,7 +96,7 @@ PR / プレビューのビルドと Deploy Hook に効くかは資料に書か�
 | Event Subscription | `takumifukasawa-com-builds`: ソース `workersBuilds.worker`・Worker `takumifukasawa-com`・イベント `build.succeeded,build.failed,build.canceled` |
 | 通知の Worker | `build-notify`（Queue を読み、Slack に投稿する。開始のイベントは投稿しない）。secret `SLACK_WEBHOOK_URL` = 自分の Slack アプリの Incoming Webhook。`CLOUDFLARE_API_TOKEN` は入れていない（入れると成功時に workers.dev の URL、失敗時にエラーログが付く） |
 
-- `develop` のプレビュービルドも `takumifukasawa-com` のビルドなので通知が来る。
+- 本番以外のブランチはビルドしない設定なので、通知は `main` のビルド（push と Deploy Hook）の分だけ。
 - `main` への push では、GitHub Actions（`.github/workflows/notify-push.yml`・`scripts/notify/push-summary.ts`）が「何が変わったか」を同じチャンネルに流す: 追加・更新したページの URL（作品と、1 つのファイルで作るページ: トップ・about・privacy・ブログ一覧・日記一覧。記事・日記の型や `Base.astro` のように多くのページに効くファイルは URL を並べず、「多くのページ（共通の部分）」の 1 行だけ）と、コミットごとに 1 行（本文の `ja:` の行。無ければ件名。`docs/coding.md`）。docs・ハーネスだけのコミットは出さない（Build watch paths の Exclude と同じ一覧を持つ。**片方を変えたらもう片方も**）。secret はこのリポジトリの `SLACK_WEBHOOK_URL`。
 - 日記・ブログ・making の同期では、vault の Actions が別に「公開・更新・非公開にしたページの一覧」を同じチャンネルに流す（`scripts/diary/changes.ts`。vault の secret `SLACK_WEBHOOK_URL`）。中身の変更だけを並べるので、デザインやコードの変更（`main` への push）は一覧にならない。
 - 止めるとき: `wrangler queues subscription` で Subscription を消すか無効にする（Worker と Queue は残してよい）。
